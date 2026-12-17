@@ -1,3 +1,121 @@
+% ===========================================================================
+% BAB III - ANALISIS MASALAH DAN RANCANGAN SOLUSI
+% ===========================================================================
+
 \chapter{ANALISIS MASALAH DAN RANCANGAN SOLUSI}
 \label{chap:analisis-solusi}
-% Akan diisi pada iterasi berikutnya.
+
+Bab ini menguraikan cakupan domain proyek Capstone, analisis kebutuhan sistem yang diajukan bersama \textit{Project Owner}, rancangan arsitektur solusi terpadu secara menyeluruh, serta pembagian peran dan batas integrasi antara kedua anggota tim.
+
+\section{Analisis Domain}
+\label{sec:analisis-domain}
+
+Domain kajian proyek Tugas Akhir Capstone ini berada pada irisan rekayasa sistem robotika otonom, pembelajaran mesin berbasis model dunia (\textit{world model}), dan perancangan akselerator perangkat keras digital berdaya rendah. Kendaraan otonom darat yang beroperasi di ruang tak terpetakan dan berubah secara dinamis menuntut kemampuan memahami konsekuensi jangka panjang dari keputusan kemudi hanya melalui sensor visual terjangkau seperti kamera RGB monokular. Pengujian langsung pada kendaraan berukuran penuh berisiko tinggi dan mahal, sehingga validasi dilakukan menggunakan platform uji kendaraan otonom berskala kecil (\textit{scaled-down testbed}) Hiwonder JetAuto yang diabstraksikan sebagai kendaraan planar 2-DOF \textit{unicycle} $(v_x, \omega_z)$ di atas kembaran simulasi fisika MuJoCo sebelum beralih ke koridor fisik laboratorium (Poetracahya, 2026).
+
+Pada sisi komputasi \textit{edge}, keterbatasan anggaran daya dan memori menuntut sinergi antara efisiensi algoritma perangkat lunak dan arsitektur perangkat keras khusus. Komputer \textit{edge} NVIDIA Jetson Orin Nano 8 GB menyediakan lingkungan eksekusi ROS 2 Humble dan optimasi tensor untuk perencanaan 5 Hz, sedangkan FPGA AMD Kria KR260 membuka ruang eksplorasi komputasi \textit{neuromorphic-inspired} berbasis arsitektur hibrida ANN-SNN untuk menekan biaya operasi perkalian-akumulasi dan energi per inferensi (Hadian, 2026). Dengan memadukan kedua domain tersebut, proyek ini memosisikan diri sebagai fondasi sistem navigasi visual antisipatif yang tidak hanya teruji secara algoritmik pada robot fisik, tetapi juga siap dipetakan ke akselerator perangkat keras \textit{edge}.
+
+\section{Analisis Kebutuhan}
+\label{sec:analisis-kebutuhan}
+
+Mengacu pada rumusan masalah umum dan arahan \textit{Project Owner} (Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc. dan Anggera Bayuwindra, S.T., M.T., Ph.D.), sistem Capstone harus menjembatani kesenjangan antara model dunia hierarkis berskala simulasi dan kebutuhan operasi navigasi fisik berdaya rendah. Rincian kesenjangan kondisi saat ini terhadap kebutuhan yang diharapkan dirangkum pada Tabel~\ref{tab:analisis-kebutuhan}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Analisis kesenjangan kondisi saat ini dan kebutuhan sistem terpadu Capstone}
+\label{tab:analisis-kebutuhan}
+\begin{tabular}{|L{2.35cm}|L{5.15cm}|L{5.85cm}|}
+\hline
+\textbf{Aspek Sistem} & \textbf{Kondisi Saat Ini} & \textbf{Kebutuhan yang Diharapkan} \\
+\hline
+Perencanaan visual \textit{long-horizon} & Peta statis Nav2 usang saat sekat berubah; model datar LeWM mengalami \textit{drift} di tikungan buta $90^\circ$; H-JEPA asal baru diuji kamera \textit{top-down}. & H-JEPA tiga tingkat ($L=3$) murni visual FPV ($128 \times 128$, 5 Hz) dengan IDM dan SIGReg mencapai $\rho_S^{(3)} \ge 0{,}70$ dan unggul SR/SPL $\ge 15$ poin dari pembanding tanpa peta. \\
+\hline
+Eksekusi \textit{edge} \& ketahanan gangguan & \textit{Solver} AdamW \textit{cold-start} membutuhkan 2,42--14,54 detik; perintah \textit{open-loop} menyimpang saat ada beban asimetris 1 kg. & NMPC \textit{multi-rate} dengan $\hat{z}_{t+\xi}^{(1)}$ berjalan $\le 180$ ms ($\le 4{,}5$ GB RAM di Orin Nano) dan \textit{persistence-gated residual reuse} menekan galat \textit{yaw} $\ge 25\%$. \\
+\hline
+Efisiensi arsitektur komputasi model & Implementasi ANN H-JEPA padat operasi MAC, sedangkan konversi penuh ke SNN berisiko merusak pembacaan laten kontinu multi-langkah. & Alokasi hibrida ANN-SNN sembilan modul ($E^{(1..3)}, A^{(1..3)}, P^{(1..3)}$) beserta mekanisme internal SNN dan KD yang menjaga kendala prediksi dan navigasi. \\
+\hline
+Pemetaan akselerator FPGA & Belum tersedia rancangan \textit{datapath} dan hirarki memori FPGA untuk model dunia hibrida hierarkis terkondisi aksi. & Akselerator PS-PL pada AMD Kria KR260 (eksplorasi H1--H6) memenuhi batas sumber daya XCK26, \textit{timing closure} ($\mathrm{WNS} \ge 0$), dan pengukuran PL vs PS-PL+DMA. \\
+\hline
+Keamanan \& pengujian fisik & Pengendali motor STM32 JetAuto bersifat \textit{black-box} tanpa \textit{wheel encoder}; risiko tabrakan saat uji kalang tertutup. & Penghenti darurat RPLiDAR A1 (10 Hz, $d_{\min} < 0{,}25$ m) terisolasi penuh, validasi bertahap dari MuJoCo 500 Hz ke koridor P fisik ($>11{,}4$ V). \\
+\hline
+\end{tabular}
+\end{table}
+
+Berdasarkan pemetaan tersebut, kebutuhan fungsional utama sistem mencakup lima kemampuan: (1) perekaman korpus visual FPV bebas \textit{confounding} dan pelatihan \textit{offline} model H-JEPA tiga tingkat; (2) perencanaan lintasan \textit{zero-shot} berbasis citra tujuan $o_g$ pada koridor \textit{held-out} dengan sekat tertutup dan rintangan bergerak; (3) kompensasi gangguan beban asimetris secara adaptif melalui \textit{persistence-gated residual reuse}; (4) transformasi model acuan menjadi arsitektur hibrida ANN-SNN beserta verifikasi ekuivalensi \textit{fixed-point}; serta (5) eksekusi inferensi pada akselerator FPGA AMD Kria KR260 dengan pemisahan pengukuran inti PL dan sistem PS-PL utuh.
+
+Dari sisi nonfungsional, sistem harus memenuhi batasan perangkat keras dan keselamatan yang ketat. Siklus perencanaan di NVIDIA Jetson Orin Nano 8 GB dibatasi pada latensi $\le 180\text{ ms}$ (5 Hz) dan RAM puncak $\le 4{,}5\text{ GB}$, sedangkan implementasi perangkat keras pada AMD Kria KR260 harus berada di bawah kapasitas XCK26 (117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, 1.248 DSP) dengan $\mathrm{WNS} \ge 0$ (AMD, 2024a). Seluruh pengujian fisik pada Hiwonder JetAuto diwajibkan berjalan di atas penghenti darurat deterministik RPLiDAR A1 ($d_{\min} < 0{,}25\text{ m}$) tanpa ketergantungan jaringan Wi-Fi selama episode otonom (Poetracahya, 2026).
+
+\section{Gambaran Umum Solusi}
+\label{sec:gambaran-umum-solusi}
+
+Pemilihan rancangan solusi didasarkan pada evaluasi alternatif terhadap setiap komponen inti. Untuk model prediktif, H-JEPA tiga tingkat ($L=3$) dipilih dibandingkan model rekonstruksi piksel (Conv-VAE yang mengalami \textit{drift} setelah horizon $H>5$) maupun model laten datar (LeWM yang mengalami \textit{cost-geometry bottleneck} di tikungan buta) karena pemisahan ruang laten bertingkat terbukti menjaga kemonotonan jarak laten hingga $-\rho_S = 0{,}812$ (Zhang et al., 2026; Poetracahya, 2026). Untuk percepatan perangkat keras, pendekatan arsitektur hibrida ANN-SNN pada FPGA AMD Kria KR260 dipilih dibandingkan konversi SNN penuh maupun eksekusi GPU saja, sebab hibridisasi memungkinkan modul yang peka terhadap akurasi numerik tetap memakai ANN sementara modul berbeban tinggi memanfaatkan komputasi \textit{spike-driven} hemat-DSP terinspirasi SpikeTA (Gao et al., 2025; Hadian, 2026).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/rendered/fig_capstone_architecture.pdf}
+  \caption{Arsitektur sistem terpadu Capstone Utama yang menghubungkan Subsistem A (model dunia H-JEPA, NMPC, dan \textit{edge} Orin Nano), Subsistem B (hibrida ANN-SNN dan akselerator FPGA KR260), serta platform uji Hiwonder JetAuto}
+  \label{fig:capstone-architecture}
+\end{figure}
+
+Sebagaimana ditunjukkan pada Gambar~\ref{fig:capstone-architecture}, arsitektur keseluruhan sistem terdiri atas tiga lapisan utama yang saling terhubung melalui kontrak antarmuka terstandar:
+\begin{enumerate}
+  \item \textbf{Subsistem A (Perangkat Lunak Model Dunia H-JEPA dan Navigasi \textit{Edge}):} Mencakup \textit{digital twin} MuJoCo (500 Hz, 20 koridor acak \textit{domain randomization} dan koridor P \textit{held-out} $6{,}0 \times 4{,}0\text{ m}$), pelatihan \textit{offline} H-JEPA tiga tingkat (ViT-Tiny/16, $D=192$, horizon $H=(2,2,6)$, \textit{stride} $(1,2,2)$, SIGReg, dan IDM), perencana \textit{multi-rate} NMPC 5 Hz dengan proyeksi keadaan $\hat{z}_{t+\xi}^{(1)}$ ($\xi=2$), kompilasi \textit{edge} (PyTorch FP16 + CUDA Graphs untuk \textit{warm-started} AdamW dibandingkan ONNX/TensorRT untuk CEM dan MPPI 4-D), serta \textit{persistence-gated residual reuse} pada $F^{(1)}$.
+  \item \textbf{Subsistem B (Transformasi Hibrida ANN-SNN dan Akselerator FPGA KR260):} Menerima \textit{checkpoint} acuan H-JEPA tiga tingkat dari Subsistem A untuk menjalankan dua tahap ko-desain. Tahap I menyaring alokasi biner sembilan modul ($E^{(1..3)}, A^{(1..3)}, P^{(1..3)}$, ruang alokasi $2^9 = 512$), pengodean visual (\textit{direct}, \textit{rate}, TTFS), neuron LIF/LNM, perhatian SDSA/Q-K, \textit{spike-driven MLP} Yao, residual Yao-MS/Multi-LRA, serta distilasi pengetahuan ($\mathcal{L}_{\mathrm{KD}}$) hingga membekukan satu arsitektur final. Tahap II memetakan model beku tersebut ke FPGA AMD Kria KR260 melalui eksplorasi enam faktor perangkat keras (H1--H6, $2^6 = 64$ konfigurasi awal) berbasis Vitis HLS dan seleksi Pareto untuk meminimalkan latensi $L_{99}$, energi $E_{\mathrm{inf}}$, dan sumber daya $R_{\mathrm{PL}}$.
+  \item \textbf{Lapisan Platform Fisik dan Pengaman (Hiwonder JetAuto):} Mengintegrasikan kamera RGB monokular depan ($128 \times 128$, 5 Hz), IMU 6-sumbu untuk diagnostik laju \textit{yaw}, RPLiDAR A1 (10 Hz) yang terisolasi penuh sebagai penghenti darurat deterministik ($d_{\min} < 0{,}25\text{ m}$) dan perekam acuan SLAM \textit{offline}, serta jembatan serial \texttt{4$\times$float32} RPS menuju pengendali motor internal STM32 pada ruang aksi 2-DOF \textit{unicycle} $(v_x, \omega_z)$.
+\end{enumerate}
+
+Secara operasional, alur kerja sistem berjalan dalam siklus kendali 5 Hz dan siklus ko-desain perangkat keras yang selaras. Pada operasi navigasi, citra FPV $o_t$ dan citra tujuan $o_g$ disandikan oleh H-JEPA ke representasi laten tiga tingkat, diproyeksikan $\xi=2$ langkah ke depan, lalu dioptimalkan secara berjenjang dari Tingkat 3 hingga Tingkat 1 untuk menghasilkan perintah $(v_x, \omega_z)$ yang diverifikasi oleh penghenti darurat RPLiDAR A1 sebelum dikirim ke STM32. Pada jalur akselerasi, model acuan yang sama ditransformasikan menjadi arsitektur hibrida ANN-SNN terkuantisasi \textit{fixed-point} dan dipetakan ke \textit{Programmable Logic} KR260 dengan penyimpanan bobot besar di DDR4 serta \textit{tile} bobot, aktivasi, dan potensial membran di BRAM/URAM. Ringkasan kakas perangkat lunak dan perangkat keras yang digunakan disajikan pada Tabel~\ref{tab:kakas-sistem}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\caption{Ringkasan kakas perangkat lunak dan perangkat keras utama proyek Capstone}
+\label{tab:kakas-sistem}
+\begin{tabular}{|L{2.85cm}|L{4.85cm}|L{5.55cm}|}
+\hline
+\textbf{Kategori} & \textbf{Kakas / Perangkat Utama} & \textbf{Peran dalam Sistem Capstone} \\
+\hline
+Pelatihan \& Simulasi & Python, PyTorch (FP16/BF16), MuJoCo (EGL 500 Hz), Google Colab A100, HDF5, LeRobot & Membangun \textit{digital twin} 20 koridor DR, perekaman korpus FPV, pelatihan H-JEPA, transformasi SNN, dan simulasi E1--E6. \\
+\hline
+Robotika \& \textit{Edge} & Hiwonder JetAuto, NVIDIA Jetson Orin Nano 8 GB, ROS 2 Humble (CycloneDDS), ONNX/TensorRT, CUDA Graphs & Eksekusi perencana NMPC 5 Hz, pengaman RPLiDAR A1 10 Hz, telemetri IMU 6-sumbu, dan antarmuka serial STM32. \\
+\hline
+Desain \& Evaluasi FPGA & AMD Kria KR260 (Zynq UltraScale+ XCK26), Vitis HLS, Vivado (sintesis, \textit{place-and-route}, \textit{timing}/daya) & Perancangan \textit{datapath} hibrida ANN-SNN, eksplorasi faktor H1--H6, integrasi PS-PL (AXI/DMA/DDR4), dan pengukuran KR260. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Pembagian Peran Tim Capstone}
+\label{sec:pembagian-peran}
+
+Agar pengembangan berjalan paralel tanpa ketergantungan buntu, tanggung jawab proyek dibagi secara tegas antara dua anggota tim dengan titik serah terima artefak yang terukur. Gambar~\ref{fig:role-integration} mengilustrasikan alur ko-desain paralel dan pertemuan integrasi kedua anggota tim, sedangkan rincian tanggung jawab dan artefak serah terima dirangkum pada Tabel~\ref{tab:pembagian-peran}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/rendered/fig_role_integration.pdf}
+  \caption{Alur kerja paralel, titik serah terima artefak, dan integrasi evaluasi bersama antara kedua anggota tim Capstone}
+  \label{fig:role-integration}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Pembagian peran, tanggung jawab subsistem, dan antarmuka integrasi tim Capstone}
+\label{tab:pembagian-peran}
+\begin{tabular}{|L{2.55cm}|L{3.55cm}|L{3.95cm}|L{3.25cm}|}
+\hline
+\textbf{Anggota Tim} & \textbf{Cakupan Subsistem} & \textbf{Tanggung Jawab Utama} & \textbf{Artefak Antarmuka} \\
+\hline
+\textbf{Karol Yangqian Poetracahya}\\(13523093) & Subsistem A: Model Dunia H-JEPA, Perencanaan NMPC, \& Platform JetAuto & Membangun \textit{digital twin} MuJoCo dan korpus FPV; melatih H-JEPA+IDM ($L=3$) serta pembanding (GC-ACT, LeWM, HWM, Nav2); mengoptimasi \textit{solver} di Orin Nano ($\le 180$ ms); memvalidasi kalang tertutup E1--E6 di MuJoCo dan koridor fisik JetAuto. & \textit{Checkpoint} acuan ANN H-JEPA ($L=3$, $D=192$), spesifikasi 9 modul, korpus uji FPV, serta protokol skenario E1--E6. \\
+\hline
+\textbf{Brian Albar Hadian}\\(13523048) & Subsistem B: Transformasi Hibrida ANN-SNN \& Akselerator FPGA KR260 & Merancang alokasi hibrida 9 modul ($2^9=512$) beserta neuron LIF/LNM, perhatian SDSA/Q-K, residual Yao-MS/Multi-LRA, dan KD; merancang akselerator FPGA (H1--H6, $2^6=64$) via Vitis HLS; mengintegrasikan PS-PL KR260 dan mengukur PL vs PS-PL+DMA. & Model hibrida ANN-SNN terkuantisasi, \textit{bitstream} PS-PL KR260, serta laporan komparatif kualitas prediksi vs efisiensi FPGA. \\
+\hline
+\end{tabular}
+\end{table}
+
+Melalui kontrak antarmuka pada Tabel~\ref{tab:pembagian-peran}, kedua jalur tetap dapat dievaluasi secara objektif pada beban kerja H-JEPA dan metrik navigasi yang identik. Jalur `13523093` menjamin kebenaran algoritmik dan ketangguhan navigasi kalang tertutup di lingkungan fisik JetAuto, sementara jalur `13523048` memperluas fondasi tersebut ke ranah transformasi neuromorfik hibrida dan akselerasi perangkat keras FPGA AMD Kria KR260.
