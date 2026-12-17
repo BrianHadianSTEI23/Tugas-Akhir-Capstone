@@ -1,0 +1,105 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{itb_capstone}[2026/12/17 ITB Capstone Utama Proposal Style]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{mathptmx}
+\RequirePackage[a4paper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\RequirePackage{setspace}
+\RequirePackage{graphicx}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{array}
+\RequirePackage{longtable}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+\RequirePackage{float}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{url}
+\RequirePackage{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows.blur}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={Proposal Tugas Akhir Capstone Utama - Sistem Navigasi Visual Otonom H-JEPA dengan Akselerasi Neuromorphic-Inspired},
+  pdfauthor={Brian Albar Hadian; Karol Yangqian Poetracahya}
+}
+
+% Global spacing & indentation matching Template-Proposal-IF4091-Capstone-Utama-2026.docx
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\sloppy
+
+% Indonesian document labels (without requiring missing babel-indonesian)
+\renewcommand{\contentsname}{DAFTAR ISI}
+\renewcommand{\listfigurename}{DAFTAR GAMBAR}
+\renewcommand{\listtablename}{DAFTAR TABEL}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\bibname}{DAFTAR PUSTAKA}
+
+% Chapter & Section numbering: BAB I, I.1, I.1.1, Gambar III.1, Tabel III.1
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\theequation}{\thechapter.\arabic{equation}}
+
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\centering}
+  {BAB \thechapter}{4pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-12pt}{14pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{12pt}{16pt}\selectfont\bfseries}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12pt}{16pt}\selectfont\bfseries}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% Center frontmatter titles
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill}
+
+\captionsetup{font={small}, labelfont=bf, labelsep=colon}
+\captionsetup[table]{position=top, skip=4pt}
+\captionsetup[figure]{position=bottom, skip=6pt}
+
+% Left-aligned raggedright fixed-width table column helper
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Tight list defaults
+\setlist[enumerate]{topsep=3pt, itemsep=3pt, parsep=0pt, leftmargin=*}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, parsep=0pt, leftmargin=*}
+
+% Matte cohesive palette for Capstone TikZ diagrams
+\definecolor{matteSteel}{HTML}{3A5A78}
+\definecolor{matteSteelLight}{HTML}{EEF3F7}
+\definecolor{matteSage}{HTML}{3F6E65}
+\definecolor{matteSageLight}{HTML}{EDF4F2}
+\definecolor{matteOchre}{HTML}{8C6747}
+\definecolor{matteOchreLight}{HTML}{F7F2EC}
+\definecolor{matteSlate}{HTML}{566370}
+\definecolor{matteSlateLight}{HTML}{F1F3F5}
+\definecolor{mattePlum}{HTML}{6B536E}
+\definecolor{mattePlumLight}{HTML}{F4F0F5}
+\definecolor{matteInk}{HTML}{222A33}
+\definecolor{matteBorder}{HTML}{7A8794}

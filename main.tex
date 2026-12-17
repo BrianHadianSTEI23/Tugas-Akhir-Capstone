@@ -1,0 +1,364 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage{itb_capstone}
+
+\newcommand{\judulcapstone}{PENGEMBANGAN SISTEM NAVIGASI VISUAL OTONOM BERBASIS H-JEPA DENGAN AKSELERASI PERANGKAT KERAS NEUROMORPHIC-INSPIRED PADA KENDARAAN OTONOM BERSKALA KECIL}
+
+\begin{document}
+
+% ===========================================================================
+% HALAMAN SAMPUL
+% ===========================================================================
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \singlespacing
+  \vspace*{0.3cm}
+  {\fontsize{14pt}{19pt}\selectfont\bfseries \judulcapstone\par}
+
+  \vspace{1.4cm}
+  {\fontsize{13pt}{18pt}\selectfont\bfseries Proposal Tugas Akhir - Capstone\par}
+
+  \vspace{1.3cm}
+  {\fontsize{12pt}{17pt}\selectfont\bfseries
+    Disusun sebagai syarat kelulusan mata kuliah\\
+    IF4091/Penyusunan Proposal\par}
+
+  \vspace{1.2cm}
+  {\fontsize{12pt}{17pt}\selectfont\bfseries Oleh\par}
+  \vspace{0.25cm}
+  {\fontsize{13pt}{18pt}\selectfont\bfseries
+    13523048 - Brian Albar Hadian\\
+    13523093 - Karol Yangqian Poetracahya\par}
+
+  \vspace{1.3cm}
+  \includegraphics[height=3.4cm]{assets/logo_itb.png}\par
+
+  \vfill
+  {\fontsize{13pt}{18pt}\selectfont\bfseries
+    PROGRAM STUDI TEKNIK INFORMATIKA\\
+    SEKOLAH TEKNIK ELEKTRO DAN INFORMATIKA\\
+    INSTITUT TEKNOLOGI BANDUNG\\
+    Desember 2026\par}
+\end{center}
+\end{titlepage}
+
+% ===========================================================================
+% LEMBAR PERSETUJUAN (TIM PEMBIMBING CAPSTONE)
+% ===========================================================================
+\clearpage
+\setcounter{page}{1}
+\begin{center}
+  \singlespacing
+  \vspace*{0.2cm}
+  {\fontsize{14pt}{19pt}\selectfont\bfseries \judulcapstone\par}
+
+  \vspace{1.1cm}
+  {\fontsize{13pt}{18pt}\selectfont\bfseries Proposal Tugas Akhir - Capstone\par}
+
+  \vspace{1.0cm}
+  {\fontsize{12pt}{17pt}\selectfont\bfseries Oleh\par}
+  \vspace{0.2cm}
+  {\fontsize{13pt}{18pt}\selectfont\bfseries
+    13523048 - Brian Albar Hadian\\
+    13523093 - Karol Yangqian Poetracahya\par}
+  \vspace{0.2cm}
+  {\fontsize{12pt}{17pt}\selectfont
+    Program Studi Teknik Informatika\\
+    Sekolah Teknik Elektro dan Informatika\\
+    Institut Teknologi Bandung\par}
+
+  \vspace{1.2cm}
+  {\fontsize{12pt}{17pt}\selectfont
+    Bandung, 18 Desember 2026\\
+    Mengetahui,\par}
+
+  \vspace{0.7cm}
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    Pembimbing I,\par
+    \vspace{1.9cm}
+    \underline{Ir. Robithoh Annur, S.T., M.Eng., Ph.D.}\\
+    NIP. 122110015
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    Pembimbing II,\par
+    \vspace{1.9cm}
+    \underline{Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc.}\\
+    NIP. 198707072019031028
+  \end{minipage}
+
+  \vspace{1.0cm}
+  \begin{minipage}[t]{0.55\textwidth}
+    \centering
+    Pembimbing III,\par
+    \vspace{1.9cm}
+    \underline{Anggera Bayuwindra, S.T., M.T., Ph.D.}\\
+    NIP. 122110014
+  \end{minipage}
+\end{center}
+
+% ===========================================================================
+% LEMBAR IDENTITAS TUGAS AKHIR CAPSTONE
+% ===========================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{LEMBAR IDENTITAS}
+{\singlespacing
+\begin{center}
+  {\fontsize{14pt}{19pt}\selectfont\bfseries
+    LEMBAR IDENTITAS\\[0.25cm]
+    TUGAS AKHIR CAPSTONE\par}
+\end{center}
+
+\vspace{0.6cm}
+\noindent
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}@{\hspace{0.15cm}}c@{\hspace{0.20cm}}X@{}}
+  \textbf{Judul Proyek TA} & : & Pengembangan Sistem Navigasi Visual Otonom Berbasis H-JEPA dengan Akselerasi Perangkat Keras \textit{Neuromorphic-Inspired} pada Kendaraan Otonom Berskala Kecil \\[0.25cm]
+  \textbf{Project Owner} & : & Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc. dan Anggera Bayuwindra, S.T., M.T., Ph.D. \\
+\end{tabularx}
+
+\vspace{0.5cm}
+\noindent\textbf{Anggota Tim dan Pembagian Peran:}
+
+\vspace{0.25cm}
+{\small
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|c|c|L{3.2cm}|>{\raggedright\arraybackslash}X|}
+  \hline
+  \textbf{No.} & \textbf{NIM} & \multicolumn{1}{c|}{\textbf{Nama}} & \multicolumn{1}{c|}{\textbf{Peran}} \\
+  \hline
+  1 & 13523048 & Brian Albar Hadian & Perancangan dan evaluasi alokasi arsitektur hibrida ANN-SNN pada sembilan modul H-JEPA tiga tingkat, perancangan arsitektur digital FPGA (\textit{datapath}, \textit{dataflow}, \textit{pipeline}, memori, dan manajemen aktivitas \textit{spike-aware}), serta sintesis, integrasi PS-PL, dan karakterisasi kinerja pada AMD Kria KR260. \\
+  \hline
+  2 & 13523093 & Karol Yangqian Poetracahya & Perancangan, pelatihan \textit{offline}, optimasi perangkat \textit{edge} (Jetson Orin Nano 8 GB), dan validasi kalang tertutup sistem \textit{long-horizon visual navigation planning} tanpa peta berbasis H-JEPA tiga tingkat dan \textit{persistence-gated residual reuse} pada \textit{digital twin} MuJoCo serta platform uji Hiwonder JetAuto. \\
+  \hline
+\end{tabularx}
+}
+
+\vspace{0.9cm}
+\begin{center}
+  Bandung, 18 Desember 2026\\
+  Mengetahui,\par
+  \vspace{0.6cm}
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    Pembimbing I,\par
+    \vspace{1.6cm}
+    \underline{Ir. Robithoh Annur, S.T., M.Eng., Ph.D.}\\
+    NIP. 122110015
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    Pembimbing II,\par
+    \vspace{1.6cm}
+    \underline{Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc.}\\
+    NIP. 198707072019031028
+  \end{minipage}
+
+  \vspace{0.8cm}
+  \begin{minipage}[t]{0.55\textwidth}
+    \centering
+    Pembimbing III,\par
+    \vspace{1.6cm}
+    \underline{Anggera Bayuwindra, S.T., M.T., Ph.D.}\\
+    NIP. 122110014
+  \end{minipage}
+\end{center}
+}
+
+% ===========================================================================
+% DAFTAR ISI, DAFTAR LAMPIRAN, DAFTAR GAMBAR, DAFTAR TABEL, SINGKATAN, ISTILAH
+% ===========================================================================
+\clearpage
+\tableofcontents
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR LAMPIRAN}
+\begin{center}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries DAFTAR LAMPIRAN\par}
+\end{center}
+\vspace{6pt}
+{\singlespacing
+\noindent Lampiran A. Dokumen Kelengkapan Proyek Capstone\dotfill\pageref{app:kelengkapan}\par
+\noindent\hspace*{0.7cm}A.1 Rencana Umum Proyek Bersama\dotfill\pageref{app:rencana-umum}\par
+\noindent\hspace*{0.7cm}A.2 Spesifikasi Kebutuhan Sistem Terpadu\dotfill\pageref{app:spesifikasi}\par
+\noindent\hspace*{0.7cm}A.3 Rancangan Sistem dan Antarmuka Antar-Subsistem\dotfill\pageref{app:rancangan}\par
+\noindent\hspace*{0.7cm}A.4 Rencana Pengujian Sistem dan Pengujian Integrasi\dotfill\pageref{app:pengujian}\par
+}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR GAMBAR}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR TABEL}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR SINGKATAN}
+\begin{center}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries DAFTAR SINGKATAN\par}
+\end{center}
+\vspace{4pt}
+{\small\singlespacing\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{2.8cm}|L{11.0cm}|}
+\hline
+\textbf{Singkatan} & \textbf{Kepanjangan} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Singkatan} & \textbf{Kepanjangan} \\
+\hline
+\endhead
+\hline
+\endfoot
+ACT & \textit{Action Chunking with Transformers} \\
+\hline
+AMR & \textit{Autonomous Mobile Robot} \\
+\hline
+ANN & \textit{Artificial Neural Network} \\
+\hline
+AV & \textit{Autonomous Vehicle} \\
+\hline
+AXI & \textit{Advanced eXtensible Interface} \\
+\hline
+BRAM / URAM & \textit{Block Random Access Memory} / \textit{UltraRAM} \\
+\hline
+CEM & \textit{Cross-Entropy Method} \\
+\hline
+DMA & \textit{Direct Memory Access} \\
+\hline
+DOF & \textit{Degrees of Freedom} \\
+\hline
+DSP & \textit{Digital Signal Processing} \\
+\hline
+DWA & \textit{Dynamic Window Approach} \\
+\hline
+FPGA & \textit{Field-Programmable Gate Array} \\
+\hline
+FPV & \textit{First-Person View} \\
+\hline
+GC-ACT & \textit{Goal-Conditioned Action Chunking with Transformers} \\
+\hline
+H-JEPA & \textit{Hierarchical Joint-Embedding Predictive Architecture} \\
+\hline
+HLS & \textit{High-Level Synthesis} \\
+\hline
+HWM & \textit{Hierarchical Planning with Latent World Models} \\
+\hline
+IDM & \textit{Inverse-Dynamics Modeling} \\
+\hline
+IMU & \textit{Inertial Measurement Unit} \\
+\hline
+JEPA & \textit{Joint-Embedding Predictive Architecture} \\
+\hline
+KD & \textit{Knowledge Distillation} \\
+\hline
+LeWM & \textit{LeWorldModel} \\
+\hline
+LIF & \textit{Leaky Integrate-and-Fire} \\
+\hline
+LNM & \textit{Learnable Neuron Model} \\
+\hline
+LUT / FF & \textit{Look-Up Table} / \textit{Flip-Flop} \\
+\hline
+MAC & \textit{Multiply-Accumulate} \\
+\hline
+MPPI & \textit{Model Predictive Path Integral} \\
+\hline
+Multi-LRA & \textit{Multi Logical Residual Architecture} \\
+\hline
+NMPC & \textit{Nonlinear Model Predictive Control} \\
+\hline
+NMSE & \textit{Normalized Mean Squared Error} \\
+\hline
+PE & \textit{Processing Element} \\
+\hline
+PL / PS & \textit{Programmable Logic} / \textit{Processing System} \\
+\hline
+ROS 2 & \textit{Robot Operating System 2} \\
+\hline
+SDSA & \textit{Spike-Driven Self-Attention} \\
+\hline
+SIGReg & \textit{Sketched Isotropic Gaussian Regularization} \\
+\hline
+SLAM & \textit{Simultaneous Localization and Mapping} \\
+\hline
+SNN & \textit{Spiking Neural Network} \\
+\hline
+SPL & \textit{Success weighted by Path Length} \\
+\hline
+SR & \textit{Success Rate} \\
+\hline
+TTFS & \textit{Time-to-First-Spike} \\
+\hline
+VLA & \textit{Vision-Language-Action} \\
+\hline
+\end{longtable}
+}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{DAFTAR ISTILAH}
+\begin{center}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries DAFTAR ISTILAH\par}
+\end{center}
+\vspace{4pt}
+{\small\singlespacing\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|L{3.9cm}|L{9.9cm}|}
+\hline
+\textbf{Istilah} & \textbf{Penjelasan Singkat} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Istilah} & \textbf{Penjelasan Singkat} \\
+\hline
+\endhead
+\hline
+\endfoot
+\textit{Action-conditioned predictor} & Modul prediktor yang memperkirakan representasi laten keadaan masa depan berdasarkan riwayat keadaan dan rangkaian aksi. \\
+\hline
+\textit{Continuous latent readout} & Mekanisme pembacaan balik keluaran \textit{spike} SNN ke vektor laten kontinu yang kompatibel dengan antarmuka H-JEPA. \\
+\hline
+\textit{Cost-geometry bottleneck} & Kondisi ketika fungsi jarak pada ruang laten tunggal menjadi datar melintasi tikungan buta sehingga perencana gagal menemukan arah memutar. \\
+\hline
+\textit{Digital twin} & Model simulasi fisika berakurasi tinggi (MuJoCo) yang merepresentasikan dinamika dan sensor robot fisik sebelum pengujian lapangan. \\
+\hline
+\textit{Domain randomization} & Variasi acak parameter visual dan fisika di simulasi untuk meningkatkan ketahanan transfer kebijakan ke dunia nyata (\textit{sim2real}). \\
+\hline
+\textit{Persistence-gated residual reuse} & Mekanisme koreksi prediksi satu langkah berbasis galat residual laten yang hanya aktif ketika gangguan terdeteksi persisten oleh gerbang ambang. \\
+\hline
+\textit{Perceptual aliasing} & Kemiripan tampilan visual antarlokasi berbeda pada kamera monokular yang menyulitkan pembedaan posisi robot. \\
+\hline
+\textit{Receding-horizon planning} & Strategi optimasi lintasan pada jendela waktu terbatas yang hanya mengeksekusi sebagian awal rencana sebelum merencanakan ulang. \\
+\hline
+\textit{Slow-feature collapse} & Degenerasi representasi ketika \textit{encoder} hanya mempertahankan fitur latar yang berubah lambat dan mengabaikan pose gerak robot. \\
+\hline
+\textit{Spike-aware execution} & Eksekusi perangkat keras yang menekan operasi aritmetika dan peralihan sinyal pada operan bernilai nol melalui \textit{clock-enable} dan isolasi operan. \\
+\hline
+\textit{Zero-shot visual planning} & Perencanaan lintasan menuju tujuan atau tata letak baru melalui optimasi di ruang laten tanpa melatih ulang bobot model maupun fungsi \textit{reward}. \\
+\hline
+\end{longtable}
+}
+
+% ===========================================================================
+% ISI PROPOSAL (MODULAR PER BAB)
+% ===========================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{chapters/bab1}
+\include{chapters/bab2}
+\include{chapters/bab3}
+\include{chapters/bab4}
+\include{chapters/daftar_pustaka}
+\include{chapters/lampiran}
+
+\end{document}
