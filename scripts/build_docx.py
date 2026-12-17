@@ -29,10 +29,11 @@ subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=REPO,
 subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=REPO,
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-# Harvest label->number and label->page from all .aux files
+# Harvest label->number and label->page from all .aux files in root & chapters/
 label_map, pageref_map = {}, {}
 for root_d, _, files in os.walk(REPO):
-    if "Tugas-Akhir" in root_d or "tugas_akhir" in root_d or ".git" in root_d:
+    rel = os.path.relpath(root_d, REPO)
+    if rel.startswith(("Tugas-Akhir", "tugas_akhir", ".git")):
         continue
     for fn in files:
         if fn.endswith(".aux"):
@@ -71,7 +72,8 @@ lot_entries = parse_toc_file(os.path.join(REPO, "main.lot"))
 
 # Clean build aux files in repo
 for root_d, _, files in os.walk(REPO):
-    if "Tugas-Akhir" in root_d or "tugas_akhir" in root_d or ".git" in root_d:
+    rel = os.path.relpath(root_d, REPO)
+    if rel.startswith(("Tugas-Akhir", "tugas_akhir", ".git")):
         continue
     for fn in files:
         if fn.endswith((".aux", ".log", ".out", ".toc", ".lof", ".lot")):

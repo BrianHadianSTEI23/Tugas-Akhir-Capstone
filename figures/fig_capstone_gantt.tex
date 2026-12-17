@@ -1,0 +1,119 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+\definecolor{matteSlate}{HTML}{667584}
+\definecolor{matteSteel}{HTML}{3A5A78}
+\definecolor{matteSage}{HTML}{3B6A60}
+\definecolor{mattePlum}{HTML}{6F5573}
+\definecolor{matteInk}{HTML}{1F2933}
+\definecolor{matteGrid}{HTML}{C9D1D9}
+\definecolor{matteHdr}{HTML}{E8EDF2}
+\definecolor{matteAlt}{HTML}{F6F8FA}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\scriptsize\rmfamily,
+  barProp/.style={fill=matteSlate!70, draw=matteSlate, line width=0.55pt, rounded corners=1.2pt},
+  barA/.style={fill=matteSteel!82, draw=matteSteel, line width=0.55pt, rounded corners=1.2pt},
+  barB/.style={fill=matteSage!82, draw=matteSage, line width=0.55pt, rounded corners=1.2pt},
+  barJ/.style={fill=mattePlum!78, draw=mattePlum, line width=0.55pt, rounded corners=1.2pt}
+]
+  % Grid: 10 bulan (Sep 26 -- Jun 27), masing-masing 4 minggu = 40 unit, skala x = 0.295 cm/minggu -> 11.80 cm
+  \def\xunit{0.295}
+  \def\yrow{0.62}
+  \def\nrows{10}
+
+  % Background kisi bulanan & garis minggu tipis
+  \foreach \m in {0,...,9} {
+    \pgfmathsetmacro{\xstart}{\m * 4 * \xunit}
+    \pgfmathsetmacro{\xend}{(\m + 1) * 4 * \xunit}
+    \ifodd\m
+      \fill[matteAlt] (\xstart, 0) rectangle (\xend, -\nrows*\yrow);
+    \fi
+    \draw[matteGrid, line width=0.55pt] (\xstart, 0.62) -- (\xstart, -\nrows*\yrow);
+    \foreach \w in {1,2,3} {
+      \pgfmathsetmacro{\xw}{(\m * 4 + \w) * \xunit}
+      \draw[matteGrid!65, densely dotted, line width=0.4pt] (\xw, 0) -- (\xw, -\nrows*\yrow);
+    }
+  }
+  \draw[matteInk!65, line width=0.6pt] (40*\xunit, 0.62) -- (40*\xunit, -\nrows*\yrow);
+
+  % Header bulan (Sep 26 -- Jun 27)
+  \foreach \m/\lbl in {0/Sep 26, 1/Okt 26, 2/Nov 26, 3/Des 26, 4/Jan 27, 5/Feb 27, 6/Mar 27, 7/Apr 27, 8/Mei 27, 9/Jun 27} {
+    \pgfmathsetmacro{\xmid}{(\m * 4 + 2) * \xunit}
+    \draw[fill=matteHdr, draw=matteInk!55, line width=0.5pt] (\m*4*\xunit, 0) rectangle ({(\m+1)*4*\xunit}, 0.62);
+    \node[font=\tiny\bfseries\rmfamily, text=matteInk] at (\xmid, 0.31) {\lbl};
+  }
+
+  % Header kiri
+  \draw[fill=matteHdr, draw=matteInk!55, line width=0.5pt] (-6.05, 0) rectangle (0, 0.62);
+  \node[font=\scriptsize\bfseries\rmfamily, text=matteInk] at (-3.025, 0.31) {Tahap / Paket Pekerjaan Bersama};
+
+  % Baris dan label
+  \foreach \r/\txt in {
+    1/C1. Perumusan Topik{,} Literatur{,} \& Proposal Bersama,
+    2/C2. Uji Awal{,} Penyiapan JetAuto{,} \& \textit{Twin} MuJoCo (A),
+    3/C3. Korpus FPV{,} Pelatihan H-JEPA{,} \& Uji E1--E2 (A),
+    4/C4. Optimasi Orin Nano (E5) \& Validasi Fisik E3--E6 (A),
+    5/C5. Protokol{,} \textit{Baseline} ANN{,} \& Primitif SNN (B),
+    6/C6. \textit{Spiking Transformer} \& Eksplorasi Tahap I (B),
+    7/C7. Pembekuan Model Hibrida \& Profil \textit{Hardware} (B),
+    8/C8. Desain VLSI H1--H6 \& Integrasi FPGA KR260 (B),
+    9/C9. Karakterisasi KR260 \& Evaluasi Terpadu (A+B),
+    10/C10. Penulisan Buku TA{,} Sidang{,} \& Revisi Akhir
+  } {
+    \pgfmathsetmacro{\ybot}{-\r*\yrow}
+    \pgfmathsetmacro{\ymid}{-(\r-0.5)*\yrow}
+    \draw[matteGrid, line width=0.45pt] (-6.05, \ybot) -- (40*\xunit, \ybot);
+    \node[anchor=west, font=\scriptsize\rmfamily, text=matteInk] at (-5.93, \ymid) {\txt};
+  }
+  \draw[matteInk!65, line width=0.6pt] (-6.05, 0.62) -- (-6.05, -\nrows*\yrow) -- (40*\xunit, -\nrows*\yrow);
+
+  % Batang Gantt (Sep=0..4, Okt=4..8, Nov=8..12, Des=12..16, Jan=16..20, Feb=20..24, Mar=24..28, Apr=28..32, Mei=32..36, Jun=36..40)
+  % C1: Sep M2 -- Jan M2 (1..18)
+  \filldraw[barProp] (1.0*\xunit,  -0.13)          rectangle (18.0*\xunit, -\yrow+0.13);
+  % C2: Okt M3 -- Jan M2 (6..18)
+  \filldraw[barA]    (6.0*\xunit,  -\yrow-0.13)    rectangle (18.0*\xunit, -2*\yrow+0.13);
+  % C3: Jan M2 -- Jan M4 (17..20.5)
+  \filldraw[barA]    (17.0*\xunit, -2*\yrow-0.13)  rectangle (20.5*\xunit, -3*\yrow+0.13);
+  % C4: Feb M1 -- Feb M4 (20..24)
+  \filldraw[barA]    (20.0*\xunit, -3*\yrow-0.13)  rectangle (24.0*\xunit, -4*\yrow+0.13);
+  % C5: Jan M1 -- Feb M1 (16.4..20.6)
+  \filldraw[barB]    (16.4*\xunit, -4*\yrow-0.13)  rectangle (20.6*\xunit, -5*\yrow+0.13);
+  % C6: Feb M2 -- Mar M3 (21.0..26.4)
+  \filldraw[barB]    (21.0*\xunit, -5*\yrow-0.13)  rectangle (26.4*\xunit, -6*\yrow+0.13);
+  % C7: Mar M4 -- Apr M1 (26.7..28.2)
+  \filldraw[barB]    (26.7*\xunit, -6*\yrow-0.13)  rectangle (28.2*\xunit, -7*\yrow+0.13);
+  % C8: Apr M1 -- Apr M4 (28.5..31.9)
+  \filldraw[barB]    (28.5*\xunit, -7*\yrow-0.13)  rectangle (31.9*\xunit, -8*\yrow+0.13);
+  % C9: Mei M1 -- Mei M2 (32.3..33.7)
+  \filldraw[barJ]    (32.3*\xunit, -8*\yrow-0.13)  rectangle (33.7*\xunit, -9*\yrow+0.13);
+  % C10: Feb M3 -- Jun M4 (22.0..40.0)
+  \filldraw[barJ]    (22.0*\xunit, -9*\yrow-0.13)  rectangle (40.0*\xunit, -10*\yrow+0.13);
+
+  % Garis gerbang keputusan utama (well-spaced horizontal callouts!)
+  \draw[matteSteel, densely dashed, line width=0.9pt] (24.0*\xunit, 0.72) -- (24.0*\xunit, -\nrows*\yrow - 0.12);
+  \node[draw=matteSteel, fill=white, rounded corners=1.5pt, inner sep=2pt, font=\tiny\bfseries\rmfamily, text=matteSteel, anchor=south, xshift=-0.25cm] at (24.0*\xunit, 0.74) {Validasi Fisik A (Akhir Feb 2027)};
+
+  \draw[matteSage, densely dashed, line width=0.9pt] (33.7*\xunit, 0.72) -- (33.7*\xunit, -\nrows*\yrow - 0.12);
+  \node[draw=matteSage, fill=white, rounded corners=1.5pt, inner sep=2pt, font=\tiny\bfseries\rmfamily, text=matteSage, anchor=south, xshift=0.10cm] at (33.7*\xunit, 0.74) {Evaluasi KR260 B (13 Mei 2027)};
+
+  % Legenda ringkas di bawah chart
+  \pgfmathsetmacro{\yleg}{-\nrows*\yrow - 0.45}
+  \filldraw[barProp] (-5.95, \yleg-0.11) rectangle (-5.42, \yleg+0.11);
+  \node[anchor=west, font=\tiny\rmfamily, text=matteInk] at (-5.32, \yleg) {Proposal \& Seminar};
+
+  \filldraw[barA] (-2.25, \yleg-0.11) rectangle (-1.72, \yleg+0.11);
+  \node[anchor=west, font=\tiny\rmfamily, text=matteInk] at (-1.62, \yleg) {Subsistem A: AI \& JetAuto (13523093)};
+
+  \filldraw[barB] (2.95, \yleg-0.11) rectangle (3.48, \yleg+0.11);
+  \node[anchor=west, font=\tiny\rmfamily, text=matteInk] at (3.58, \yleg) {Subsistem B: SNN \& FPGA (13523048)};
+
+  \filldraw[barJ] (8.10, \yleg-0.11) rectangle (8.63, \yleg+0.11);
+  \node[anchor=west, font=\tiny\rmfamily, text=matteInk] at (8.73, \yleg) {Integrasi \& Sidang TA};
+\end{tikzpicture}
+\end{document}
