@@ -11,6 +11,8 @@
 \RequirePackage{array}
 \RequirePackage{longtable}
 \RequirePackage{tabularx}
+\RequirePackage{xltabular}
+\RequirePackage{booktabs}
 \RequirePackage{multirow}
 \RequirePackage{float}
 \RequirePackage{titlesec}
@@ -20,9 +22,10 @@
 \RequirePackage{xcolor}
 \RequirePackage{tikz}
 \RequirePackage{url}
+\RequirePackage{csquotes}
 \RequirePackage{hyperref}
 
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows.blur}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
 
 \hypersetup{
   colorlinks=true,
@@ -60,6 +63,10 @@
   {BAB \thechapter}{4pt}{\MakeUppercase}
 \titlespacing*{\chapter}{0pt}{-12pt}{14pt}
 
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\fontsize{14pt}{18pt}\selectfont\bfseries\centering}
+  {}{0pt}{\MakeUppercase}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 \titleformat{\section}
   {\normalfont\fontsize{12pt}{16pt}\selectfont\bfseries}
   {\thesection}{0.6em}{}
@@ -72,11 +79,11 @@
 
 % Center frontmatter titles
 \renewcommand{\cfttoctitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
-\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftaftertoctitle}{\hfill\mbox{}}
 \renewcommand{\cftloftitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
-\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftafterloftitle}{\hfill\mbox{}}
 \renewcommand{\cftlottitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
-\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\cftafterlottitle}{\hfill\mbox{}}
 
 \captionsetup{font={small}, labelfont=bf, labelsep=colon}
 \captionsetup[table]{position=top, skip=4pt}

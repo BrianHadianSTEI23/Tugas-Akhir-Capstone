@@ -1,7 +1,9 @@
 \documentclass[12pt,a4paper]{report}
 \usepackage{itb_capstone}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{references.bib}
 
-\newcommand{\judulcapstone}{PENGEMBANGAN SISTEM NAVIGASI VISUAL OTONOM BERBASIS H-JEPA DENGAN AKSELERASI PERANGKAT KERAS NEUROMORPHIC-INSPIRED PADA KENDARAAN OTONOM BERSKALA KECIL}
+\newcommand{\judulcapstone}{PENGEMBANGAN SISTEM NAVIGASI VISUAL OTONOM BERBASIS H-JEPA DENGAN AKSELERASI PERANGKAT KERAS \textit{NEUROMORPHIC-INSPIRED} PADA KENDARAAN OTONOM BERSKALA KECIL}
 
 \begin{document}
 
@@ -9,6 +11,7 @@
 % HALAMAN SAMPUL
 % ===========================================================================
 \pagenumbering{roman}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{center}
@@ -42,6 +45,7 @@
     Desember 2026\par}
 \end{center}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 % ===========================================================================
 % LEMBAR PERSETUJUAN (TIM PEMBIMBING CAPSTONE)
@@ -126,14 +130,13 @@
 {\small
 \renewcommand{\arraystretch}{1.28}
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabularx}{\textwidth}{|c|c|L{3.2cm}|>{\raggedright\arraybackslash}X|}
-  \hline
-  \textbf{No.} & \textbf{NIM} & \multicolumn{1}{c|}{\textbf{Nama}} & \multicolumn{1}{c|}{\textbf{Peran}} \\
-  \hline
+\begin{tabularx}{\textwidth}{ccL{3.2cm}>{\raggedright\arraybackslash}X}
+\toprule
+  \textbf{No.} & \textbf{NIM} & \multicolumn{1}{c}{\textbf{Nama}} & \multicolumn{1}{c}{\textbf{Peran}} \\
+\midrule
   1 & 13523048 & Brian Albar Hadian & Perancangan dan evaluasi alokasi arsitektur hibrida ANN-SNN pada sembilan modul H-JEPA tiga tingkat, perancangan arsitektur digital FPGA (\textit{datapath}, \textit{dataflow}, \textit{pipeline}, memori, dan manajemen aktivitas \textit{spike-aware}), serta sintesis, integrasi PS-PL, dan karakterisasi kinerja pada AMD Kria KR260. \\
-  \hline
   2 & 13523093 & Karol Yangqian Poetracahya & Perancangan, pelatihan \textit{offline}, optimasi perangkat \textit{edge} (Jetson Orin Nano 8 GB), dan validasi kalang tertutup sistem \textit{long-horizon visual navigation planning} tanpa peta berbasis H-JEPA tiga tingkat dan \textit{persistence-gated residual reuse} pada \textit{digital twin} MuJoCo serta platform uji Hiwonder JetAuto. \\
-  \hline
+\bottomrule
 \end{tabularx}
 }
 
@@ -172,7 +175,7 @@
 % DAFTAR ISI, DAFTAR LAMPIRAN, DAFTAR GAMBAR, DAFTAR TABEL, SINGKATAN, ISTILAH
 % ===========================================================================
 \clearpage
-\tableofcontents
+{\singlespacing\tableofcontents}
 
 \clearpage
 \phantomsection
@@ -207,100 +210,65 @@
 \end{center}
 \vspace{4pt}
 {\small\singlespacing\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|L{2.8cm}|L{11.0cm}|}
-\hline
+\begin{xltabular}{\textwidth}{L{2.8cm} >{\raggedright\arraybackslash}X}
+\toprule
 \textbf{Singkatan} & \textbf{Kepanjangan} \\
-\hline
+\midrule
 \endfirsthead
-\hline
+\toprule
 \textbf{Singkatan} & \textbf{Kepanjangan} \\
-\hline
+\midrule
 \endhead
-\hline
+\bottomrule
 \endfoot
 ACT & \textit{Action Chunking with Transformers} \\
-\hline
 AMR & \textit{Autonomous Mobile Robot} \\
-\hline
 ANN & \textit{Artificial Neural Network} \\
-\hline
 AV & \textit{Autonomous Vehicle} \\
-\hline
 AXI & \textit{Advanced eXtensible Interface} \\
-\hline
 BRAM / URAM & \textit{Block Random Access Memory} / \textit{UltraRAM} \\
-\hline
 CEM & \textit{Cross-Entropy Method} \\
-\hline
 DMA & \textit{Direct Memory Access} \\
-\hline
 DOF & \textit{Degrees of Freedom} \\
-\hline
 DSP & \textit{Digital Signal Processing} \\
-\hline
 DWA & \textit{Dynamic Window Approach} \\
-\hline
 FPGA & \textit{Field-Programmable Gate Array} \\
-\hline
 FPV & \textit{First-Person View} \\
-\hline
 GC-ACT & \textit{Goal-Conditioned Action Chunking with Transformers} \\
-\hline
 H-JEPA & \textit{Hierarchical Joint-Embedding Predictive Architecture} \\
-\hline
 HLS & \textit{High-Level Synthesis} \\
-\hline
 HWM & \textit{Hierarchical Planning with Latent World Models} \\
-\hline
 IDM & \textit{Inverse-Dynamics Modeling} \\
-\hline
 IMU & \textit{Inertial Measurement Unit} \\
-\hline
 JEPA & \textit{Joint-Embedding Predictive Architecture} \\
-\hline
 KD & \textit{Knowledge Distillation} \\
-\hline
 LeWM & \textit{LeWorldModel} \\
-\hline
 LIF & \textit{Leaky Integrate-and-Fire} \\
-\hline
 LNM & \textit{Learnable Neuron Model} \\
-\hline
 LUT / FF & \textit{Look-Up Table} / \textit{Flip-Flop} \\
-\hline
 MAC & \textit{Multiply-Accumulate} \\
-\hline
 MPPI & \textit{Model Predictive Path Integral} \\
-\hline
 Multi-LRA & \textit{Multi Logical Residual Architecture} \\
-\hline
 NMPC & \textit{Nonlinear Model Predictive Control} \\
-\hline
 NMSE & \textit{Normalized Mean Squared Error} \\
-\hline
 PE & \textit{Processing Element} \\
-\hline
 PL / PS & \textit{Programmable Logic} / \textit{Processing System} \\
-\hline
 ROS 2 & \textit{Robot Operating System 2} \\
-\hline
 SDSA & \textit{Spike-Driven Self-Attention} \\
-\hline
 SIGReg & \textit{Sketched Isotropic Gaussian Regularization} \\
-\hline
 SLAM & \textit{Simultaneous Localization and Mapping} \\
-\hline
 SNN & \textit{Spiking Neural Network} \\
-\hline
 SPL & \textit{Success weighted by Path Length} \\
-\hline
 SR & \textit{Success Rate} \\
-\hline
 TTFS & \textit{Time-to-First-Spike} \\
-\hline
 VLA & \textit{Vision-Language-Action} \\
-\hline
-\end{longtable}
+DDR4 & \textit{Double Data Rate 4} \\
+II & \textit{Initiation Interval} \\
+RTL & \textit{Register-Transfer Level} \\
+TOPS & \textit{Tera Operations per Second} \\
+WNS & \textit{Worst Negative Slack} \\
+\bottomrule
+\end{xltabular}
 }
 
 \clearpage
@@ -311,46 +279,74 @@ VLA & \textit{Vision-Language-Action} \\
 \end{center}
 \vspace{4pt}
 {\small\singlespacing\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|L{3.9cm}|L{9.9cm}|}
-\hline
+\begin{xltabular}{\textwidth}{L{3.9cm} >{\raggedright\arraybackslash}X}
+\toprule
 \textbf{Istilah} & \textbf{Penjelasan Singkat} \\
-\hline
+\midrule
 \endfirsthead
-\hline
+\toprule
 \textbf{Istilah} & \textbf{Penjelasan Singkat} \\
-\hline
+\midrule
 \endhead
-\hline
+\bottomrule
 \endfoot
 \textit{Action-conditioned predictor} & Modul prediktor yang memperkirakan representasi laten keadaan masa depan berdasarkan riwayat keadaan dan rangkaian aksi. \\
-\hline
 \textit{Continuous latent readout} & Mekanisme pembacaan balik keluaran \textit{spike} SNN ke vektor laten kontinu yang kompatibel dengan antarmuka H-JEPA. \\
-\hline
 \textit{Cost-geometry bottleneck} & Kondisi ketika fungsi jarak pada ruang laten tunggal menjadi datar melintasi tikungan buta sehingga perencana gagal menemukan arah memutar. \\
-\hline
 \textit{Digital twin} & Model simulasi fisika berakurasi tinggi (MuJoCo) yang merepresentasikan dinamika dan sensor robot fisik sebelum pengujian lapangan. \\
-\hline
 \textit{Domain randomization} & Variasi acak parameter visual dan fisika di simulasi untuk meningkatkan ketahanan transfer kebijakan ke dunia nyata (\textit{sim2real}). \\
-\hline
 \textit{Persistence-gated residual reuse} & Mekanisme koreksi prediksi satu langkah berbasis galat residual laten yang hanya aktif ketika gangguan terdeteksi persisten oleh gerbang ambang. \\
-\hline
 \textit{Perceptual aliasing} & Kemiripan tampilan visual antarlokasi berbeda pada kamera monokular yang menyulitkan pembedaan posisi robot. \\
-\hline
 \textit{Receding-horizon planning} & Strategi optimasi lintasan pada jendela waktu terbatas yang hanya mengeksekusi sebagian awal rencana sebelum merencanakan ulang. \\
-\hline
 \textit{Slow-feature collapse} & Degenerasi representasi ketika \textit{encoder} hanya mempertahankan fitur latar yang berubah lambat dan mengabaikan pose gerak robot. \\
-\hline
 \textit{Spike-aware execution} & Eksekusi perangkat keras yang menekan operasi aritmetika dan peralihan sinyal pada operan bernilai nol melalui \textit{clock-enable} dan isolasi operan. \\
-\hline
 \textit{Zero-shot visual planning} & Perencanaan lintasan menuju tujuan atau tata letak baru melalui optimasi di ruang laten tanpa melatih ulang bobot model maupun fungsi \textit{reward}. \\
-\hline
-\end{longtable}
+\textit{Spearman rank correlation} & Korelasi peringkat untuk mengukur hubungan monoton dua variabel pada uji E1. \\
+\textit{Disturbance observer} & Estimator yang memperkirakan pengaruh gangguan dari respons sistem teramati. \\
+\bottomrule
+\end{xltabular}
 }
 
 % ===========================================================================
 % ISI PROPOSAL (MODULAR PER BAB)
 % ===========================================================================
 \clearpage
+\clearpage
+\chapter*{DAFTAR SIMBOL}
+\addcontentsline{toc}{chapter}{DAFTAR SIMBOL}
+{\small\singlespacing
+\setlength{\tabcolsep}{6pt}
+\begin{xltabular}{\textwidth}{L{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Simbol} & \textbf{Keterangan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Simbol} & \textbf{Keterangan (Lanjutan)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$L,\ell$ & Jumlah tingkat hierarki H-JEPA dan indeks tingkat. \\
+$E^{(\ell)},A^{(\ell)},P^{(\ell)}$ & \textit{Encoder} keadaan, \textit{encoder} aksi, dan prediktor pada tingkat $\ell$. \\
+$H_\ell,s_\ell,D$ & Horizon, \textit{stride} temporal, dan dimensi laten. \\
+$o_t,o_g$ & Observasi citra pada waktu $t$ dan citra referensi tujuan. \\
+$z_t^{(\ell)}$ & Keadaan laten pada tingkat $\ell$ dan waktu $t$. \\
+$b_m$ & Alokasi modul $m$ ($0$ untuk ANN dan $1$ untuk SNN). \\
+$N_{\mathrm{arsitektur}}, N_{\mathrm{hardware}}$ & Jumlah alokasi arsitektur dan jumlah konfigurasi perangkat keras. \\
+$\epsilon_{\mathrm{pred}},\epsilon_{\max}$ & Galat prediksi laten dan batas galat yang diterima. \\
+$S_{\mathrm{nav}},S_{\min}$ & Keberhasilan navigasi dan ambang minimumnya. \\
+$L_{99},E_{\mathrm{inf}}$ & Latensi persentil ke-99 dan energi per inferensi. \\
+$R_{\mathrm{PL}},R_{\mathrm{KR260}}$ & Vektor penggunaan sumber daya PL dan batas kapasitas perangkat. \\
+$\mathcal{L}_{\mathrm{KD}}$ & Fungsi \textit{loss} untuk distilasi pengetahuan. \\
+$a_t=(v_x,\omega_z)$ & Aksi planar, terdiri atas kecepatan longitudinal dan laju \textit{yaw}. \\
+$d_{\min}$ & Jarak minimum ke rintangan berdasarkan pengukuran RPLiDAR A1. \\
+$\hat z_{t+\xi}^{(1)},\xi$ & Proyeksi keadaan laten tingkat pertama dan jumlah langkah proyeksi. \\
+$\rho_S^{(\ell)}$ & \textit{Spearman rank correlation} antara jarak Euclidean laten dan jarak geodesik tersisa menuju tujuan pada tingkat $\ell$. \\
+\end{xltabular}
+}
+\clearpage
+
 \pagenumbering{arabic}
 \setcounter{page}{1}
 

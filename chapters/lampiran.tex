@@ -15,7 +15,7 @@
 \renewcommand{\thetable}{A.\arabic{table}}
 \setcounter{table}{0}
 
-Lampiran ini merangkum empat dokumen kelengkapan wajib proyek Tugas Akhir Capstone Utama, yaitu Rencana Umum Proyek Bersama, Spesifikasi Kebutuhan Sistem Terpadu, Rancangan Sistem dan Antarmuka Antar-Subsistem, serta Rencana Pengujian Sistem dan Pengujian Integrasi. Rincian paket kerja mikro individu (B01--B20) dan diagram \textit{datapath} digital tingkat gerbang tersedia pada lampiran masing-masing proposal individu (Hadian, 2026; Poetracahya, 2026).
+Lampiran ini merangkum empat dokumen kelengkapan wajib proyek Tugas Akhir Capstone Utama, yaitu Rencana Umum Proyek Bersama, Spesifikasi Kebutuhan Sistem Terpadu, Rancangan Sistem dan Antarmuka Antar-Subsistem, serta Rencana Pengujian Sistem dan Pengujian Integrasi. Rincian paket kerja mikro individu (B01--B20) dan diagram \textit{datapath} digital tingkat gerbang tersedia pada lampiran masing-masing proposal individu.
 
 % ---------------------------------------------------------------------------
 % A.1 RENCANA UMUM PROYEK BERSAMA
@@ -25,33 +25,26 @@ Lampiran ini merangkum empat dokumen kelengkapan wajib proyek Tugas Akhir Capsto
 
 Rencana umum proyek mengikat kemajuan kedua anggota tim melalui delapan gerbang keputusan (\textit{decision gates}) lintas fase mulai Desember 2026 hingga Juni 2027 sebagaimana dirangkum pada Tabel~\ref{tab:lamp-milestone}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{3.5pt}
 \caption{Tonggak pencapaian bersama (\textit{joint milestones}) dan gerbang keputusan proyek Capstone}
 \label{tab:lamp-milestone}
-\begin{tabular}{|C{1.55cm}|C{1.55cm}|L{3.55cm}|L{6.55cm}|}
-\hline
+\begin{tabular}{C{1.55cm}C{1.55cm}L{3.55cm}L{6.55cm}}
+\toprule
 \textbf{Target} & \textbf{PIC} & \textbf{Tonggak Pencapaian} & \textbf{Kriteria Penerimaan Terukur} \\
-\hline
+\midrule
 18 Des 2026 & Bersama & Pengumpulan Proposal Lengkap & Proposal Utama dan dua Proposal Individu final disetujui tim pembimbing. \\
-\hline
 14 Jan 2027 & Bersama & Infrastruktur JetAuto \& \textit{Baseline} ANN & Pengaman LiDAR 10 Hz, \textit{digital twin} MuJoCo 500 Hz, protokol eksperimen, dan \textit{baseline} ANN reprodusibel. \\
-\hline
 31 Jan 2027 & 13523093 & Model H-JEPA FPV Lolos E1--E2 & $\rho_S^{(3)} \ge 0{,}70$ ($\rho_S^{(3)} > \rho_S^{(1)}$) dan NMSE pose $\ge 20\%$ lebih baik dari ablasi tanpa IDM; \textit{checkpoint} diserahkan ke 13523048. \\
-\hline
 28 Feb 2027 & 13523093 & Validasi Fisik JetAuto Selesai & Latensi Orin Nano $\le 180$ ms ($\le 4{,}5$ GB RAM), SR/SPL unggul $\ge 15$ poin di MuJoCo, dan uji fisik E3--E6 tuntas. \\
-\hline
 25 Mar 2027 & 13523048 & Pembekuan Model Hibrida Tahap I & Satu arsitektur hibrida ANN-SNN terpilih dari ruang $2^9=512$ dan variasi internal SNN disertai bukti komparatif. \\
-\hline
 29 Apr 2027 & 13523048 & Integrasi FPGA KR260 Tercapai & Desain faktor H1--H6 selesai, sintesis dan integrasi PS-PL (AXI/DMA/DDR4) berhasil dengan $\mathrm{WNS} \ge 0$. \\
-\hline
 13 Mei 2027 & Bersama & Evaluasi Terpadu KR260 Selesai & Karakterisasi PL vs PS-PL+DMA (LUT/FF/BRAM/URAM/DSP, $L_{99}$, daya, energi) dan komparasi kualitas navigasi tuntas. \\
-\hline
 Jun 2027 & Bersama & Sidang TA \& Revisi Akhir & Buku TA terkompilasi bersih, artefak eksperimen reprodusibel, demonstrasi berjalan, dan lulus Sidang TA. \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -63,29 +56,24 @@ Jun 2027 & Bersama & Sidang TA \& Revisi Akhir & Buku TA terkompilasi bersih, ar
 
 Tabel~\ref{tab:lamp-spec} merangkum spesifikasi perangkat keras, perangkat lunak, antarmuka komunikasi, dan anggaran operasional sistem terpadu yang mencakup platform uji Hiwonder JetAuto, NVIDIA Jetson Orin Nano 8 GB, dan FPGA AMD Kria KR260.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{3.5pt}
-\caption{Spesifikasi kebutuhan sistem dan anggaran antarmuka ujung-ke-ujung (JetAuto, Orin Nano, dan KR260)}
+\caption{Spesifikasi kebutuhan sistem dan batas operasional antarmuka ujung-ke-ujung (JetAuto, Orin Nano, dan KR260)}
 \label{tab:lamp-spec}
-\begin{tabular}{|L{2.45cm}|L{4.05cm}|L{6.75cm}|}
-\hline
+\begin{tabular}{L{2.45cm}L{4.05cm}L{6.75cm}}
+\toprule
 \textbf{Subsistem} & \textbf{Komponen Perangkat Keras / Lunak} & \textbf{Peran Operasional, Antarmuka, \& Batasan} \\
-\hline
-Middleware \& Komunikasi & ROS 2 Humble (CycloneDDS); USB-Serial (STM32); Wi-Fi 5 GHz & \textit{BestEffort} QoS ($d=1$) pada aliran RGB mencegah antrean \textit{frame} usang; Wi-Fi hanya untuk teleoperasi luring, nol ketergantungan Wi-Fi saat uji otonom. \\
-\hline
+\midrule
+Middleware \& Komunikasi & ROS 2 Humble (CycloneDDS); USB-Serial (STM32); Wi-Fi 5 GHz & \textit{BestEffort} QoS ($d=1$) pada aliran RGB mencegah antrean \textit{frame} usang; Wi-Fi digunakan untuk pengumpulan data melalui teleoperasi. Pengujian otonom berlangsung tanpa koneksi Wi-Fi. \\
 Sensor Utama \& Diagnostik & Kamera RGB depan ($128\times128$ @ 5 Hz); IMU 6-sumbu & Citra RGB FPV menjadi masukan tunggal model H-JEPA tanpa \textit{depth}/odometri; IMU khusus diagnostik laju \textit{yaw} pada uji gangguan beban 1 kg (E6). \\
-\hline
 Pengaman \& Acuan \textit{Oracle} & RPLiDAR A1 2D (\texttt{/scan} @ 10 Hz) & Terisolasi penuh dari kebijakan terlatih; mengendalikan penghenti darurat deterministik ($d_{\min} < 0{,}25$ m) serta pencatat acuan SLAM \textit{offline}. \\
-\hline
 Aktuasi \& Sasis & Hiwonder JetAuto + papan STM32 (abstraksi 2-DOF \textit{unicycle}) & Menerima perintah serial \texttt{4$\times$float32} RPS ($v_y \equiv 0$, $|\omega_z| \le 0{,}6\text{--}0{,}8$ rad/s); tegangan baterai LiPo dijaga $>11{,}4$ V demi traksi seragam. \\
-\hline
 Komputasi \textit{Edge} (Subsistem A) & NVIDIA Jetson Orin Nano 8 GB (PyTorch FP16 + CUDA Graphs / ONNX-TensorRT) & Menjalankan perencanaan asinkron 5 Hz ($\le 180$ ms per siklus, \textit{commit width} $\xi=2$) dengan batas konsumsi RAM operasional $\le 4{,}5$ GB. \\
-\hline
-Akselerator FPGA (Subsistem B) & AMD Kria KR260 (Zynq UltraScale+ XCK26; 4 GB DDR4; 117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, 1.248 DSP) & Menjalankan inferensi model hibrida ANN-SNN H-JEPA pada PL via AXI4-Lite (kontrol H1--H6), AXI-MM/DMA (bobot besar DDR4), dan AXI-Stream (laten/aksi) dengan \textit{timing closure} $\mathrm{WNS} \ge 0$. \\
-\hline
+Akselerator FPGA (Subsistem B) & AMD Kria KR260 (Zynq UltraScale+ XCK26; 4 GB DDR4; 117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, 1.248 DSP) \parencite{amdDS987k26} & Menjalankan inferensi model hibrida ANN-SNN H-JEPA pada PL via AXI4-Lite (kontrol H1--H6), AXI-MM/DMA (bobot besar DDR4), dan AXI-Stream (laten/aksi) dengan \textit{timing closure} $\mathrm{WNS} \ge 0$. \\
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -108,26 +96,23 @@ Keterpaduan Subsistem A (13523093) dan Subsistem B (13523048) dijaga melalui kon
 \section*{A.4 Rencana Pengujian Sistem dan Pengujian Integrasi}
 \label{app:pengujian}
 
-Pengujian integrasi dijalankan secara bertahap dari verifikasi \textit{offline} dan kembaran simulasi MuJoCo menuju koridor fisik Hiwonder JetAuto serta pengukuran perangkat keras pada papan AMD Kria KR260. Matriks skenario pengujian integrasi terpadu dirangkum pada Tabel~\ref{tab:lamp-uji}.
+Pengujian integrasi dijalankan secara bertahap dari verifikasi \textit{offline} dan \textit{digital twin} MuJoCo menuju koridor fisik Hiwonder JetAuto serta pengukuran perangkat keras pada papan AMD Kria KR260. Matriks skenario pengujian integrasi terpadu dirangkum pada Tabel~\ref{tab:lamp-uji}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{3.5pt}
 \caption{Matriks pengujian sistem dan pengujian integrasi terpadu Capstone Utama}
 \label{tab:lamp-uji}
-\begin{tabular}{|C{1.15cm}|L{2.85cm}|L{4.45cm}|L{4.75cm}|}
-\hline
+\begin{tabular}{C{1.15cm}L{2.85cm}L{4.45cm}L{4.75cm}}
+\toprule
 \textbf{Kode} & \textbf{Lingkup Pengujian} & \textbf{Skenario \& Konfigurasi Uji} & \textbf{Metrik \& Kriteria Keberhasilan} \\
-\hline
-\textbf{IT-1} & Verifikasi Representasi \& Ekuivalensi (E1--E2) & Uji \textit{offline} H-JEPA ANN vs kandidat hibrida ANN-SNN dan simulasi \textit{fixed-point} pada korpus FPV. & $\rho_S^{(3)} \ge 0{,}70$, NMSE pose unggul $\ge 20\%$ dari tanpa IDM, dan galat kuantisasi dalam batas $\epsilon_{\mathrm{pred}} \le \epsilon_{\max}$. \\
-\hline
-\textbf{IT-2} & Integrasi Navigasi Kalang Tertutup (E3--E4) & Koridor P \textit{held-out} $6{,}0 \times 4{,}0$ m dengan sekat tertutup dan rintangan bergerak (MuJoCo 50 episode; fisik JetAuto 10--15 episode; 5 pembanding). & SR dan SPL unggul $\ge 15$ poin dari pembanding tanpa peta terbaik; penurunan intervensi penghenti darurat RPLiDAR A1 ($d_{\min}<0{,}25$ m). \\
-\hline
+\midrule
+\textbf{IT-1} & Verifikasi Representasi \& Ekuivalensi (E1--E2) & Uji \textit{offline} H-JEPA ANN vs kandidat hibrida ANN-SNN dan simulasi \textit{fixed-point} pada korpus FPV. & Pada model ANN tiga tingkat, E1 menargetkan $\rho_S^{(3)} \ge 0{,}70$ dan $\rho_S^{(3)}>\rho_S^{(1)}$; E2 menargetkan penurunan NMSE pose $\ge 20\%$ dari ablasi tanpa IDM. Verifikasi \textit{fixed-point} menguji $\epsilon_{\mathrm{pred}}\le\epsilon_{\max}$. \\
+\textbf{IT-2} & Integrasi Navigasi Kalang Tertutup (E3--E4) & Koridor P \textit{held-out} $6{,}0 \times 4{,}0$ m dengan sekat tertutup dan rintangan bergerak (MuJoCo 50 episode; fisik JetAuto 10--15 episode; 5 pembanding). & SR dan SPL unggul $\ge 15$ poin dari pembanding tanpa peta terbaik pada simulasi dan lebih baik secara konsisten pada koridor fisik. Catat intervensi penghenti darurat RPLiDAR A1 ($d_{\min}<0{,}25$ m). \\
 \textbf{IT-3} & Profil \textit{Edge} Orin Nano \& Gangguan Beban (E5--E6) & Ablasi \textit{solver} 4-D (AdamW CUDA Graphs vs CEM/MPPI TensorRT) di Orin Nano 8 GB serta uji beban asimetris 0 kg vs 1 kg dengan IMU 6-sumbu. & Latensi $\le 180$ ms (5 Hz), RAM $\le 4{,}5$ GB; simpangan \textit{yaw} dan galat 1-langkah turun $\ge 25\%$ (1 kg) dengan degradasi SR $\le 5$ poin (0 kg). \\
-\hline
 \textbf{IT-4} & Integrasi PS-PL \& Karakterisasi FPGA KR260 & Eksekusi model hibrida terpilih pada AMD Kria KR260 untuk konfigurasi Pareto terpilih (H1--H6) pada beban kerja H-JEPA yang sama. & Utilisasi LUT/FF/BRAM/URAM/DSP $\le R_{\mathrm{KR260}}$, $\mathrm{WNS} \ge 0$, pengukuran terpisah PL vs PS-PL+DMA (latensi median/$L_{99}$, \textit{throughput}/II, daya, $E_{\mathrm{inf}}$, DDR4). \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}

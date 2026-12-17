@@ -1,4 +1,4 @@
-\documentclass[border=8pt]{standalone}
+\documentclass[border=4pt]{standalone}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{mathptmx}
@@ -19,95 +19,77 @@
 \definecolor{matteSlate}{HTML}{556270}
 \definecolor{matteInk}{HTML}{1F2933}
 
-\begin{document}
+
+\definecolor{muted}{HTML}{747B81}
+\definecolor{mutedLight}{HTML}{F1F2F3}
+\newcommand{\architecture}[1]{%
+\begingroup
+\colorlet{modelc}{matteSteel}%
+\colorlet{modelf}{matteSteelTop}%
+\colorlet{controlc}{matteSteel}%
+\colorlet{controlf}{white}%
+\colorlet{fpgac}{matteSage}%
+\colorlet{robotc}{matteOchre}%
+\colorlet{fpgaf}{matteSageTop}%
+\colorlet{robotf}{matteOchreTop}%
+\colorlet{modelblockf}{white}%
+\colorlet{fpgablockf}{white}%
+\colorlet{robotblockf}{white}%
+\colorlet{rgbc}{matteOchre}%
+\colorlet{contexttext}{black}%
+\ifnum#1=1\relax
+  \colorlet{fpgac}{muted}%
+  \colorlet{fpgaf}{mutedLight}%
+\else
+  \colorlet{modelc}{muted}%
+  \colorlet{modelf}{mutedLight}%
+  \colorlet{modelblockf}{muted!13!white}%
+  \colorlet{controlf}{matteSteel!16!white}%
+  \colorlet{fpgablockf}{matteSage!16!white}%
+  \colorlet{robotblockf}{matteOchre!16!white}%
+  \colorlet{rgbc}{muted}%
+  \colorlet{contexttext}{muted}%
+\fi
 \begin{tikzpicture}[
-  font=\footnotesize\rmfamily,
-  >=Stealth,
-  panel/.style={rounded corners=4pt, line width=0.85pt},
-  boxA/.style={draw=matteSteel, fill=white, rounded corners=2.5pt, line width=0.7pt,
-               align=center, minimum width=3.35cm, minimum height=1.12cm, text=matteInk, inner sep=4pt},
-  boxB/.style={draw=matteSage, fill=white, rounded corners=2.5pt, line width=0.7pt,
-               align=center, minimum width=3.35cm, minimum height=1.12cm, text=matteInk, inner sep=4pt},
-  boxP/.style={draw=matteOchre, fill=white, rounded corners=2.5pt, line width=0.7pt,
-               align=center, minimum width=3.35cm, minimum height=1.12cm, text=matteInk, inner sep=4pt},
-  boxS/.style={draw=matteSlate, fill=white, rounded corners=2.5pt, line width=0.7pt,
-               align=center, minimum width=3.35cm, minimum height=1.12cm, text=matteInk, inner sep=4pt},
-  hdr/.style={font=\footnotesize\bfseries\rmfamily, text=white, rounded corners=2pt,
-              inner xsep=8pt, inner ysep=3pt, anchor=west},
-  arrA/.style={->, draw=matteSteel, line width=0.95pt},
-  arrB/.style={->, draw=matteSage, line width=0.95pt},
-  arrP/.style={->, draw=matteOchre, line width=0.95pt},
-  arrS/.style={->, draw=matteSlate, line width=0.95pt},
-  elbl/.style={font=\scriptsize\rmfamily, fill=white, inner sep=1.8pt, text=matteInk}
-]
-
-% ==================== TOP ROW: SUBSISTEM A (13523093) ====================
-\node[boxA] (sim)   at (0.0,  5.1) {\textbf{Digital Twin MuJoCo}\\{\scriptsize 500 Hz, 20 koridor DR}\\{\scriptsize Korpus FPV 50k--200k}};
-\node[boxA] (hjepa) at (5.3,  5.1) {\textbf{Model H-JEPA ($L=3$)}\\{\scriptsize ViT-Tiny/16, $D=192$, IDM}\\{\scriptsize $E^{(1..3)}, A^{(1..3)}, P^{(1..3)}$}};
-\node[boxA] (nmpc)  at (10.6, 5.1) {\textbf{Perencana NMPC 5 Hz}\\{\scriptsize Multi-rate, $\hat{z}_{t+\xi}^{(1)}$, $\xi=2$}\\{\scriptsize \textit{Persistence-gated residual}}};
-
-% ==================== MIDDLE ROW: SUBSISTEM B (13523048) ====================
-\node[boxB] (hyb)  at (0.0,  1.6) {\textbf{Transformasi Hibrida}\\{\scriptsize Alokasi 9 modul ($2^9=512$)}\\{\scriptsize LIF/LNM, SDSA/Q-K, KD}};
-\node[boxB] (hls)  at (5.3,  1.6) {\textbf{Ko-Desain VLSI/HLS}\\{\scriptsize 6 faktor (H1--H6, $2^6=64$)}\\{\scriptsize Fixed-point, PE, FIFO, Spike}};
-\node[boxB] (fpga) at (10.6, 1.6) {\textbf{Akselerator KR260}\\{\scriptsize Zynq XCK26 PS-PL}\\{\scriptsize BRAM/URAM + DDR4 + DMA}};
-
-% ==================== BOTTOM ROW: PLATFORM FISIK JETAUTO & PENGAMAN ====================
-\node[boxP] (sens) at (0.0,  -1.9) {\textbf{Sensor JetAuto}\\{\scriptsize RGB FPV $128\times128$ (5 Hz)}\\{\scriptsize IMU 6-sumbu (diagnostik)}};
-\node[boxS] (safe) at (5.3,  -1.9) {\textbf{Lapisan Pengaman ROS 2}\\{\scriptsize RPLiDAR A1 (10 Hz)}\\{\scriptsize E-stop $d_{\min}<0{,}25$ m}};
-\node[boxP] (act)  at (10.6, -1.9) {\textbf{Aktuasi STM32 (2-DOF)}\\{\scriptsize Unicycle $(v_x,\omega_z)$, $v_y\equiv 0$}\\{\scriptsize Serial 4$\times$float32 RPS}};
-
-% ==================== BACKGROUND GRADIENT PANELS (GENEROUS TOP HEADER ROOM) ====================
-\begin{scope}[on background layer]
-  \draw[panel, draw=matteSteel, top color=matteSteelTop, bottom color=matteSteelBot]
-    (-2.05, 4.18) rectangle (12.65, 6.45);
-  \node[hdr, fill=matteSteel] at (-1.85, 6.10)
-    {Subsistem A (13523093): Model Dunia H-JEPA, Perencanaan NMPC, \& Optimasi Edge (Orin Nano 8 GB)};
-
-  \draw[panel, draw=matteSage, top color=matteSageTop, bottom color=matteSageBot]
-    (-2.05, 0.68) rectangle (12.65, 2.95);
-  \node[hdr, fill=matteSage, anchor=center] at (5.3, 2.60)
-    {Subsistem B (13523048): Hibrida ANN-SNN \& Akselerator FPGA KR260};
-
-  \draw[panel, draw=matteOchre, top color=matteOchreTop, bottom color=matteOchreBot]
-    (-2.05, -2.82) rectangle (12.65, -0.55);
-  \node[hdr, fill=matteOchre] at (-1.85, -0.90)
-    {Platform Uji Kendaraan Otonom Berskala Kecil (Hiwonder JetAuto) \& Lapisan Pengaman Deterministik};
-\end{scope}
-
-% ==================== CLEAN NON-OVERLAPPING ARROWS ====================
-% Inside Subsistem A
-\draw[arrA] (sim.east) -- node[elbl, above=3pt] {Korpus FPV} (hjepa.west);
-\draw[arrA] (hjepa.east) -- node[elbl, above=3pt] {Prediksi $z^{(1..3)}$} (nmpc.west);
-
-% Inside Subsistem B
-\draw[arrB] (hyb.east) -- node[elbl, above=3pt] {Model terpilih} (hls.west);
-\draw[arrB] (hls.east) -- node[elbl, above=3pt] {Bitstream PL} (fpga.west);
-
-% Inside Platform Fisik
-\draw[arrP] (sens.east) -- node[elbl, above=3pt] {Telemetri} (safe.west);
-\draw[arrS] (safe.east) -- node[elbl, above=3pt] {Verifikasi aman} (act.west);
-
-% Cross-subsystem A -> B (routed cleanly into hyb.north at x=-0.35, clear of centered Subsistem B header!)
-\draw[arrA] (hjepa.south) -- (5.3, 3.58) -- node[elbl, above=1.5pt] {Checkpoint ANN H-JEPA + protokol uji} (-0.35, 3.58) -- (-0.35, 2.16);
-
-% Cross-subsystem B -> A (cleanly routed along right side of fpga -> nmpc in open space!)
-\draw[arrB] (fpga.north) -- node[elbl, right=3pt, align=left] {Inferensi\\terakselerasi} (nmpc.south);
-
-% Sensor -> Subsistem A & B (outer left trunk, well clear of panel borders)
-\draw[arrP] (sens.west) -- (-2.65, -1.9) -- (-2.65, 5.1) -- (sim.west);
-\node[elbl, rotate=90] at (-2.95, 1.6) {Observasi RGB FPV $o_t$ (5 Hz)};
-\draw[arrP] (-2.65, 1.6) -- (hyb.west);
-
-% NMPC -> Actuators (outer right trunk, well clear of panel borders)
-\draw[arrA] (nmpc.east) -- (13.25, 5.1) -- (13.25, -1.9) -- (act.east);
-\node[elbl, rotate=-90] at (13.55, 1.6) {Perintah aksi 2-DOF $(v_x, \omega_z)$};
-
-% ==================== COMPACT LEGEND ====================
-\coordinate (legY) at (-2.0, -3.35);
-\draw[arrA] (legY) -- ++(0.7,0) node[right=3pt, font=\scriptsize\rmfamily, text=matteInk] {Aliran AI \& Perencanaan (A)};
-\draw[arrB] ([xshift=4.3cm]legY) -- ++(0.7,0) node[right=3pt, font=\scriptsize\rmfamily, text=matteInk] {Aliran Hibrida SNN \& FPGA (B)};
-\draw[arrP] ([xshift=8.9cm]legY) -- ++(0.7,0) node[right=3pt, font=\scriptsize\rmfamily, text=matteInk] {Sensor \& Aktuasi JetAuto};
-\draw[arrS] ([xshift=12.6cm]legY) -- ++(0.7,0) node[right=3pt, font=\scriptsize\rmfamily, text=matteInk] {Pengaman LiDAR};
-
-\end{tikzpicture}
+  font=\small\rmfamily,
+  block/.style={draw=##1, text=##1!80!black, fill=white, rounded corners=2pt,
+    line width=.75pt, text width=3.55cm, align=center, minimum height=.62cm, inner sep=3pt, font=\small\bfseries},
+  arrow/.style={-{Stealth[length=1.7mm]}, draw=##1, line width=.78pt},
+  tag/.style={font=\scriptsize\rmfamily, fill=white, inner sep=1.4pt},
+  lane/.style={rounded corners=3pt, line width=.55pt, fill=##1, draw=muted!45},
+  head/.style={anchor=west, font=\footnotesize\bfseries}]
+\node[head] at (-.45,6.02) {\ifnum#1=1 (a) Jalur Karol: Subsistem A dan umpan balik platform uji\else (b) Jalur Brian: Subsistem B, NMPC, dan platform uji\fi};
+\draw[lane=modelf] (-.38,3.90) rectangle (14.38,5.70);
+\draw[lane=fpgaf] (-.38,1.72) rectangle (14.38,3.51);
+\draw[lane=robotf] (-.38,-.47) rectangle (14.38,1.32);
+\node[head,text=modelc] at (-.24,5.46) {Subsistem A · Orin Nano};
+\node[head,text=fpgac] at (-.24,3.27) {Subsistem B · Hibrida ANN--SNN dan FPGA KR260};
+\node[head,text=robotc] at (-.24,1.08) {Platform Uji Kendaraan Otonom Berskala Kecil · Hiwonder JetAuto};
+\node[block=modelc,fill=modelblockf] (sim) at (2,4.53) {Digital Twin MuJoCo};
+\node[block=modelc,fill=modelblockf] (model) at (7,4.53) {Model H-JEPA};
+\node[block=controlc,fill=controlf] (ctrl) at (12,4.53) {Perencana NMPC};
+\node[block=fpgac,fill=fpgablockf] (hyb) at (2,2.34) {Transformasi Hibrida};
+\node[block=fpgac,fill=fpgablockf] (hls) at (7,2.34) {Perancangan FPGA};
+\node[block=fpgac,fill=fpgablockf] (fpga) at (12,2.34) {Akselerator KR260};
+\node[block=robotc,fill=robotblockf] (sens) at (2,.15) {Sensor JetAuto};
+\node[block=robotc,fill=robotblockf] (safe) at (7,.15) {Lapisan Pengaman};
+\node[block=robotc,fill=robotblockf] (act) at (12,.15) {Aktuasi STM32};
+\draw[arrow=modelc] (sim) -- node[tag,above,text=contexttext] {Korpus FPV} (model);
+\draw[arrow=modelc] (model) -- node[tag,above,text=contexttext] {Prediksi laten} (ctrl);
+\draw[arrow=fpgac] (hyb) -- node[tag,above] {Model terpilih} (hls);
+\draw[arrow=fpgac] (hls) -- node[tag,above] {\textit{Bitstream}} (fpga);
+\draw[arrow=fpgac] (fpga.north) -- node[tag,right] {Inferensi} (ctrl.south);
+\draw[arrow=muted,densely dashed] (model.south) -- (7,3.72) -- node[tag,above,text=contexttext] {\textit{Checkpoint} ANN} (2,3.72) -- (hyb.north);
+\draw[arrow=robotc] (safe) -- node[tag,above] {Aksi tervalidasi} (act);
+\draw[arrow=robotc] (sens) -- node[tag,above] {Jarak LiDAR} (safe);
+\draw[arrow=controlc] (ctrl.east) -- (14.8,4.53) -- (14.8,-.78) -- node[tag,below] {Perintah aksi $(v_x,\omega_z)$} (7,-.78) -- (safe.south);
+\draw[arrow=rgbc] (sens.west) -- (-.73,.15) -- (-.73,5.10) -- (7,5.10) -- (model.north);
+\node[tag,rotate=90,text=contexttext] at (-.73,2.34) {Observasi RGB FPV};
+\end{tikzpicture}%
+\endgroup}
+\begin{document}
+\begin{tabular}{@{}c@{}}
+\architecture{1}\\[6pt]
+\architecture{2}
+\end{tabular}
 \end{document}

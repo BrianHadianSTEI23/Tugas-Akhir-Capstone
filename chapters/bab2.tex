@@ -1,88 +1,54 @@
-% ===========================================================================
-% BAB II - KAJIAN PUSTAKA
-% ===========================================================================
-
 \chapter{KAJIAN PUSTAKA}
 \label{chap:kajian-pustaka}
 
-Bab ini memaparkan landasan teori dan kajian penelitian terdahulu yang menopang keseluruhan sistem Tugas Akhir Capstone, mulai dari navigasi kendaraan otonom tanpa peta, model dunia hierarkis H-JEPA, perencanaan berbasis optimasi di perangkat \textit{edge}, hingga transformasi jaringan saraf berpulsa (SNN) dan akselerasi perangkat keras FPGA. Penjelasan disusun secara terpadu untuk menunjukkan keterkaitan langsung antar-subsistem serta celah penelitian yang dijembatani oleh proyek ini.
-
-\section{Navigasi Kendaraan Otonom Tanpa Peta dan Batasan Kendali Klasik}
+\section{Kendali Navigasi dan Kebijakan Berbasis Demonstrasi}
 \label{sec:kp-navigasi}
 
-Sistem navigasi kendaraan otonom klasik mengandalkan pemetaan metrik berbasis LiDAR 2D atau 3D yang dipadukan dengan perencana jalur global dan lokal seperti ROS 2 Nav2 (Macenski et al., 2020). Pada ruang tertutup yang statis dan terpetakan rapi seperti gudang intralogistik, pendekatan ini mencapai keandalan tinggi (Fragapane et al., 2021; Pallottino, 2026). Namun, ketika lingkungan berubah secara mendadak akibat penutupan lorong sementara atau objek bergerak, peta metrik statis kehilangan validitasnya sehingga perencana global rentan gagal menemukan jalur alternatif (Rado et al., 2025).
+Nav2 menyediakan kerangka perencanaan global dan kendali lokal untuk robot bergerak, sehingga dapat menjadi pembanding berbasis peta dalam skenario statis \parencite{macenski2020nav2}. DWA memilih kecepatan yang layak dengan mempertimbangkan dinamika robot dan risiko tabrakan setempat \parencite{fox1997dwa}. IBVS mengendalikan gerak untuk mengurangi galat fitur citra \parencite{chaumette2006ibvs}. Kedua pendekatan lokal tersebut tidak memberi prediksi lintasan jangka panjang menuju tujuan di balik tikungan.
 
-Pada lapisan pengendalian jarak dekat berskala milidetik, algoritma reaktif seperti \textit{Dynamic Window Approach} (DWA) dan \textit{Image-Based Visual Servoing} (IBVS) menawarkan jaminan kestabilan kinematik dan respons cepat (Fox et al., 1997; Chaumette \& Hutchinson, 2006). Keterbatasan kedua metode tersebut terletak pada sifatnya yang \textit{myopic}, yakni hanya mengevaluasi pengamatan sesaat tanpa memahami topologi ruang di balik tikungan buta. Akibatnya, kendali lokal klasik tetap ideal dipertahankan pada lapisan pengaman dan aktuasi motor, sementara perencanaan topologis jarak jauh memerlukan model prediktif yang lebih tinggi.
+ACT memprediksi beberapa aksi sekaligus dari demonstrasi \parencite{zhao2023act}. NoMaD menggabungkan eksplorasi dan navigasi berbasis tujuan melalui kebijakan difusi \parencite{sridhar2024nomad}. OpenVLA, $\pi_0$, dan SmolVLA menunjukkan beragam cara mengondisikan kebijakan pada observasi dan instruksi \parencite{kim2024openvla,black2024pi0,shukor2025smolvla}. Untuk menguji manfaat prediksi dinamika terhadap perencanaan visual, Capstone memakai GC-ACT sebagai pembanding berbasis demonstrasi dengan masukan citra yang sepadan.
 
-Pendekatan pembelajaran berujung-ke-ujung tanpa peta berkembang melalui kebijakan \textit{imitation learning} seperti \textit{Action Chunking with Transformers} (ACT), kebijakan difusi NoMaD, dan model \textit{Vision-Language-Action} (VLA) seperti OpenVLA, $\pi_0$, serta SmolVLA (Zhao et al., 2023; Sridhar et al., 2024; Kim et al., 2024; Black et al., 2024; Shukor et al., 2025). Kebijakan \textit{behavior cloning} berkecepatan tinggi cenderung bekerja secara \textit{open-loop} tanpa model dinamika maju sehingga rentan gagal saat tata letak berubah, sedangkan VLA berukuran 3,3 hingga 7 miliar parameter melampaui kapasitas memori 8 GB pada komputer \textit{edge} (Poetracahya, 2026). Kondisi tersebut mendorong pemanfaatan model dunia laten yang ringkas sekaligus mendukung perencanaan berbasis simulasi internal.
-
-\section{Model Dunia Laten dan Hierarchical JEPA (H-JEPA)}
+\section{Prediksi Laten dan Perencanaan Hierarkis}
 \label{sec:kp-hjepa}
 
-Model dunia (\textit{world model}) mempelajari representasi internal lingkungan untuk memprediksi konsekuensi keadaan masa depan dari suatu rangkaian aksi (Ha \& Schmidhuber, 2018). Berbeda dari pendekatan generatif yang merekonstruksi seluruh piksel citra, \textit{Joint-Embedding Predictive Architecture} (JEPA) memprediksi representasi di ruang laten terkompresi agar kapasitas model terfokus pada dinamika spasial-temporal yang relevan bagi pengambilan keputusan (LeCun, 2022; Assran et al., 2023). Secara konseptual, \textit{encoder} memetakan observasi visual $o_t$ menjadi keadaan laten $z_t = E_\theta(o_t)$ dan prediktor memperkirakan keadaan berikutnya $\hat{z}_{t+1} = P_\phi(z_t, a_t)$ dengan fungsi objektif di ruang representasi tanpa dekoder piksel.
+\textit{World model} mempelajari dinamika yang dapat digunakan untuk memperkirakan konsekuensi aksi \parencite{ha2018world,lecun2022path}. JEPA melatih prediksi atas representasi target alih-alih merekonstruksi piksel \parencite{assran2023ijepa}. DINO-WM, PLDM, dan LeWorldModel menunjukkan bagaimana prediksi di ruang laten dapat digunakan untuk perencanaan \parencite{zhou2025dinowm,sobal2025pldm,maes2026lewm}. HWM menyusun model dan perencana hierarkis, sedangkan H-JEPA melatih beberapa ruang laten secara \textit{end-to-end} pada resolusi temporal berbeda \parencite{zhang2026hwm,zhang2026hjepa}.
 
-Model dunia laten satu tingkat seperti DINO-WM, PLDM, dan \textit{LeWorldModel} (LeWM) telah membuktikan kemampuan perencanaan \textit{zero-shot} melalui optimasi lintasan di ruang laten (Zhou et al., 2025; Sobal et al., 2025; Maes et al., 2026). Meskipun demikian, pada horizon navigasi panjang, prediksi berulang satu tingkat mengalami akumulasi galat (\textit{drift}) dan \textit{cost-geometry bottleneck} yang membuat permukaan biaya menuju tujuan di balik tikungan menjadi datar (Zhang et al., 2026). Tanpa pengawasan dinamika aksi, \textit{encoder} visual juga rentan terhadap \textit{slow-feature collapse} ketika latar belakang yang lambat berubah mendominasi fitur representasi.
+Pada literatur H-JEPA, \textit{encoder} keadaan menghasilkan $z_t^{(\ell)}$, \textit{encoder} aksi merangkum aksi pada skala tingkat $\ell$, dan \textit{action-conditioned predictor} menghasilkan prediksi $\hat z_{t+1}^{(\ell)}$. Perencana tingkat atas memberikan subtujuan laten untuk optimasi pada tingkat bawah \parencite{zhang2026hjepa}. Pada Visual AntMaze, konfigurasi tiga tingkat mencapai SR $73{,}3\%$ dan LeWorldModel satu tingkat mencapai $18{,}0\%$. Hasil ini memotivasi uji FPV pada JetAuto. Dimensi laten $D=192$, horizon $H=(2,2,6)$, dan \textit{stride} $(1,2,2)$ merupakan spesifikasi Capstone.
 
-\textit{Hierarchical Joint-Embedding Predictive Architecture} (H-JEPA) mengatasi keterbatasan tersebut dengan menyusun $L$ tingkat ruang laten terpisah yang dilatih ujung-ke-ujung dengan \textit{temporal stride} bertingkat (Zhang et al., 2026). Pada konfigurasi tiga tingkat ($L=3$) dengan \textit{stride} $(s_1, s_2, s_3) = (1, 2, 2)$, setiap tingkat $\ell \in \{1, 2, 3\}$ memiliki tiga keluarga modul terlatih, yaitu penyandi keadaan $E^{(\ell)}$, penyandi aksi $A^{(\ell)}$, dan prediktor kausal terkondisi aksi $P^{(\ell)}$:
-\begin{equation}
-  z_t^{(\ell)} = E^{(\ell)}\!\left(z_{\mathrm{in},t}^{(\ell)}\right), \qquad
-  a_t^{(\ell)} = A^{(\ell)}\!\left(a_{\mathrm{in},t}^{(\ell)}\right), \qquad
-  \hat{z}_{t+1}^{(\ell)} = P^{(\ell)}\!\left(z_{1:t}^{(\ell)}, a_{1:t}^{(\ell)}\right).
-  \label{eq:hjepa-core}
-\end{equation}
-Tingkat dasar ($\ell=1$) memproses citra visual $o_t$ melalui ViT-Tiny/16 menjadi vektor laten berdimensi $D=192$ serta menyandikan aksi primitif $a_t$, sedangkan tingkat lebih tinggi ($\ell \in \{2, 3\}$) mengagregasi keadaan dan aksi tingkat di bawahnya pada resolusi temporal lebih kasar sehingga jangkauan horizon mencapai 4,8 detik pada frekuensi 5 Hz (Zhang et al., 2026; Poetracahya, 2026). Pelatihan dipadukan dengan regularisasi \textit{Sketched Isotropic Gaussian Regularization} (SIGReg) serta objektif \textit{Inverse-Dynamics Modeling} (IDM) untuk mencegah kolaps representasi sekaligus mengikat ruang laten pada geometri pose fisik (Balestriero \& LeCun, 2025; Zhang et al., 2026).
+SIGReg mendorong sebaran representasi yang mendekati Gaussian isotropik \parencite{balestriero2025lejepa}. Objektif IDM membantu mempertahankan informasi aksi dalam representasi ketika latar dapat mendominasi prediksi; H-JEPA menerapkannya pada eksperimen DROID \parencite{zhang2026hjepa}. Dalam Capstone, masing-masing tingkat dievaluasi terhadap jarak geodesik tersisa pada uji E1. Uji E2 membandingkan galat prediksi pose terhadap ablasi tanpa IDM.
 
-\section{Perencanaan Multi-Rate NMPC dan Kompensasi Gangguan di Edge}
-\label{sec:kp-nmpc}
+\section{Perencanaan di Perangkat \textit{Edge} dan Koreksi Gangguan}
+\label{sec:kp-edge}
 
-Perencanaan \textit{zero-shot} pada model dunia laten dirumuskan sebagai \textit{Nonlinear Model Predictive Control} (NMPC) berjenjang dengan horizon bergeser (\textit{receding-horizon}) yang meminimalkan jarak antara prediksi laten masa depan dan representasi citra tujuan $z_g^{(\ell)}$. Pengoptimalan dilakukan secara \textit{multi-rate} dari tingkat paling kasar ($\ell=3$) untuk menetapkan arah topologis jangka panjang, turun ke tingkat menengah ($\ell=2$), hingga tingkat dasar ($\ell=1$) yang menghitung perintah aksi jangka pendek (Zhang et al., 2026). Untuk eksekusi asinkron pada perangkat \textit{edge}, penundaan komputasi dikompensasi melalui proyeksi keadaan ke depan $\hat{z}_{t+\xi}^{(1)}$ sejauh \textit{commit width} $\xi=2$ langkah (0,4 detik) sebelum optimasi siklus berikutnya dijalankan (Black et al., 2025; Poetracahya, 2026).
+NMPC mengoptimalkan aksi pada horizon terbatas, menjalankan aksi awal, lalu merencanakan ulang. Perencana Capstone menjalankan optimasi hierarkis 5 Hz dengan proyeksi $\hat z_{t+\xi}^{(1)}$ untuk mengompensasi jeda komputasi. Pendekatan ini terinspirasi oleh penjadwalan aksi asinkron pada \textit{real-time chunking} \parencite{black2025rtc}. MPPI merupakan alternatif optimasi berbasis sampel yang memperbarui aksi dari biaya lintasan \parencite{williams2018mppi}. Perbandingan AdamW, CEM, dan MPPI pada Orin Nano akan mengukur kelayakan latensi dan penggunaan memori.
 
-Pemilihan algoritma optimasi (\textit{solver}) sangat menentukan kelayakan latensi di perangkat berdaya terbatas. \textit{Solver} berbasis gradien seperti AdamW memberikan akurasi tinggi pada ruang aksi berdimensi besar tetapi membutuhkan sinkronisasi memori yang berat, sedangkan \textit{solver} berbasis pencuplikan maju (\textit{forward-only}) seperti \textit{Cross-Entropy Method} (CEM) dan \textit{Model Predictive Path Integral} (MPPI) dapat dieksekusi efisien melalui kompilasi ONNX/TensorRT pada ruang aksi berdimensi rendah (Williams et al., 2018; Poetracahya, 2026). Pada lingkungan fisik dengan gangguan mekanis persisten seperti beban asimetris, teori kendali berbasis pengamat gangguan dan \textit{Counterfactual World Models} menunjukkan bahwa galat prediksi residual satu langkah dapat digunakan ulang untuk mengoreksi dinamika maju, asalkan dibatasi oleh \textit{persistence gate} agar derau sesaat tidak memicu koreksi palsu (Pannocchia \& Rawlings, 2003; Chen et al., 2016; Balestriero et al., 2026).
+\textit{Offset-free MPC} mengoreksi penyimpangan melalui model gangguan; \textit{disturbance observer} memakai estimasi gangguan untuk mengompensasi pengaruhnya terhadap kendali \parencite{pannocchia2003offset,chen2016dobc}. Penalaran \textit{counterfactual} juga menggunakan model dunia untuk mengevaluasi alternatif aksi \parencite{balestriero2026cwm}. Pada Capstone, \textit{persistence-gated residual reuse} merupakan usulan koreksi prediksi laten satu langkah yang aktif ketika residual bertahan. Uji E6 mengukur manfaatnya pada gangguan beban asimetris.
 
-\section{Jaringan Saraf Berpulsa (SNN), Konversi Hibrida, dan Spiking Transformer}
-\label{sec:kp-snn}
+\section{Transformasi Model Hibrida ANN--SNN}
+\label{sec:kp-hibrida}
 
-\textit{Spiking Neural Network} (SNN) memproses informasi melalui sinyal biner diskret (\textit{spike}) yang terjadi secara temporal selama $T$ langkah simulasi (Maass, 1997). Model neuron \textit{Leaky Integrate-and-Fire} (LIF) memutakhirkan potensial membran $u_t$ melalui peluruhan linear dan akumulasi arus masukan $I_t$, lalu memancarkan \textit{spike} biner $s_t \in \{0, 1\}$ saat melampaui ambang $v_{\mathrm{th}}$:
-\begin{equation}
-  u_t = \beta u_{t-1} + I_t, \qquad s_t = H(u_t - v_{\mathrm{th}}),
-  \label{eq:lif-core}
-\end{equation}
-dengan $H(\cdot)$ adalah fungsi tangga Heaviside dan $\beta \in (0,1)$ adalah faktor peluruhan. Untuk meningkatkan daya ekspresi pada langkah waktu pendek, \textit{Learnable Neuron Model} (LNM) menggantikan peluruhan linear dengan fungsi polinomial berparameter terlatih yang selanjutnya dibekukan saat inferensi (Jahns et al., 2025). Masukan citra kontinu pada lapisan pertama SNN dapat dikodekan melalui \textit{direct input}, \textit{rate coding}, atau \textit{Time-to-First-Spike} (TTFS).
+Neuron LIF mengintegrasikan masukan dan meluruhkan potensial membran sebelum menerapkan ambang \textit{spike}. LNM mempelajari dinamika membran dengan polinomial berderajat rendah \parencite{jahns2025lnm}. Capstone membandingkan keduanya untuk menguji apakah manfaat prediktif LNM sepadan dengan biaya pembaruan keadaan pada FPGA. Kalibrasi pascakonversi ANN--SNN membantu mengendalikan galat numerik pada langkah simulasi terbatas \parencite{ding2021optimal,li2021calibration}. Distilasi menggunakan ANN untuk membimbing pelatihan SNN \parencite{xu2023knowledgeDistillation,hong2025lasnn}. Pada Capstone, penyelarasan fitur, prediksi laten, dan perhatian dibandingkan dengan pelatihan tanpa distilasi.
 
-Konversi ANN-ke-SNN memanfaatkan bobot model ANN terlatih melalui pemetaan parameter dan kalibrasi ambang per lapisan, misalnya \textit{Rate Norm Layer} dan kalibrasi berbasis distribusi aktivasi (Ding et al., 2021; Li et al., 2021). Penyelarasan representasi antara guru ANN dan murid SNN diperkuat menggunakan \textit{Knowledge Distillation} (KD) gabungan berbasis fitur, respons prediksi, dan peta perhatian (Xu et al., 2023; Hong et al., 2025). Pada arsitektur \textit{Transformer}, mekanisme perhatian \textit{spike-driven} seperti \textit{Spike-Driven Self-Attention} (SDSA) dan perhatian \textit{spike-form} Q-K (QKFormer) menghilangkan operasi \textit{softmax} mahal dan mengganti perkalian matriks padat dengan penjumlahan bobot terkendali \textit{spike}, dipadukan dengan \textit{spike-driven MLP} serta jalur residual \textit{membrane shortcut} atau \textit{Multi Logical Residual Architecture} (Multi-LRA) (Yao et al., 2023; Zhou et al., 2024; Shen et al., 2024).
+SDSA memakai masker biner dan penjumlahan dengan kueri, kunci, dan nilai. Q--K pada QKFormer membentuk perhatian dari kueri dan kunci tanpa proyeksi nilai. Pada jalur residual, \textit{membrane shortcut} menggabungkan sinyal pada domain membran dan Multi-LRA memakai operator logika biner \parencite{yao2023spikeDrivenTransformer,zhou2024qkformer,shen2024multiLRA}. Hasil klasifikasi pada studi tersebut mendasari pemilihan varian. Evaluasi Capstone mengukur galat prediksi dan keberhasilan navigasi setelah varian tersebut diterapkan pada H-JEPA dengan \textit{readout} laten kontinu.
 
-\section{Akselerasi Perangkat Keras Berbasis FPGA untuk Beban Kerja Neuromorfik}
+\section{Pemetaan Akselerator ke FPGA}
 \label{sec:kp-fpga}
 
-\textit{Field-Programmable Gate Array} (FPGA) seperti AMD Kria KR260 berbasis Zynq UltraScale+ XCK26 menggabungkan \textit{Processing System} (PS) berinti ARM Cortex-A53 untuk orkestrasi sistem dan \textit{Programmable Logic} (PL) berisi 117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, dan 1.248 DSP untuk mesin komputasi khusus (AMD, 2024a). Arsitektur PS-PL memungkinkan pemisahan penyimpanan bobot berukuran besar pada DDR4 eksternal 4 GB dari \textit{tile} bobot, aktivasi, dan potensial membran yang disimpan pada memori lokal BRAM/URAM melalui antarmuka AXI4-Lite, AXI-MM/DMA, dan AXI-Stream (AMD, 2024b).
+KR260 memakai K26 SOM dengan PS ARM Cortex-A53, DDR4 eksternal, dan PL yang menyediakan LUT, FF, BRAM, URAM, serta DSP \parencite{amdDS988kr260}. Vitis HLS mendukung eksplorasi paralelisme, \textit{pipeline}, dan penempatan memori melalui direktif sintesis \parencite{amdUG1399vitis}. SpikeTA menjadi acuan untuk pohon penjumlahan, pemakaian buffer lokal, dan aliran antarmesin pada pemetaan \textit{Spiking Transformer} \parencite{gao2025spiketa}. ESTU melaporkan $3{,}76\,\text{mW}$ selama inferensi pada uji klasifikasi sEMG, sedangkan YANA menunjukkan eksekusi SNN berbasis kejadian pada KR260 \parencite{leone2025estu,pachideh2026yana}. Ketiganya menggunakan beban kerja yang berbeda dari H-JEPA. Pengukuran Capstone memisahkan inti PL dari sistem PS--PL+DMA agar kontribusi transfer data, penggunaan memori, dan organisasi komputasi dapat dibandingkan.
 
-Rancangan akselerator FPGA mutakhir untuk SNN dan \textit{Spiking Transformer} seperti SpikeTA, ESTU, dan YANA membuktikan bahwa efisiensi perangkat keras dicapai melalui ko-desain arsitektur digital yang cermat (Gao et al., 2025; Leone et al., 2025; Pachideh et al., 2026). SpikeTA memperkenalkan mesin komputasi terparameterisasi, aritmetika seleksi bobot biner dengan pohon penjumlahan hemat-DSP, \textit{split-engine streaming}, dan manajemen \textit{buffer} bertingkat hingga mencapai $28{,}99\text{ TOPS}$ (Gao et al., 2025). Sementara itu, ESTU menunjukkan implementasi \textit{Spiking Transformer} berdaya $3{,}76\text{ mW}$ pada FPGA sangat ringkas dan YANA memetakan eksekusi \textit{event-driven} pada AMD Kria KR260 (Leone et al., 2025; Pachideh et al., 2026). Efisiensi energi sistem pada FPGA tetap harus diukur secara menyeluruh karena perpindahan data DDR4 dan \textit{overhead} DMA dapat menggerus keuntungan sparsitas apabila tidak disertai penekanan aktivitas berbasis \textit{clock-enable} dan isolasi operan (Hadian, 2026).
-
-\section{Posisi Penelitian dan Kesenjangan Sistem Terpadu}
-\label{sec:kp-posisi}
-
-Sintesis terhadap penelitian terdahulu pada Tabel~\ref{tab:posisi-penelitian} menunjukkan bahwa kemajuan pada perencanaan visual berbasis model dunia hierarkis dan kemajuan pada akselerasi perangkat keras SNN/FPGA selama ini berjalan terpisah. Studi H-JEPA belum menguji ketahanan navigasi kalang tertutup pada kamera FPV di komputer \textit{edge} 8 GB dengan gangguan beban mekanis, sedangkan studi \textit{Spiking Transformer} dan akselerator FPGA umumnya dievaluasi pada tugas klasifikasi statis tanpa keterikatan pada prediksi laten kontinu terkondisi aksi. Proyek Tugas Akhir Capstone ini memosisikan diri secara unik dengan menyatukan kedua ranah tersebut dalam satu sistem terintegrasi di atas platform Hiwonder JetAuto, Jetson Orin Nano 8 GB, dan FPGA AMD Kria KR260.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\scriptsize
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{3.5pt}
-\caption{Perbandingan posisi proyek Capstone Utama terhadap penelitian terdahulu}
-\label{tab:posisi-penelitian}
-\begin{tabular}{|L{2.55cm}|L{2.45cm}|L{2.25cm}|L{2.35cm}|L{3.65cm}|}
-\hline
-\textbf{Kelompok Studi} & \textbf{Fokus Utama} & \textbf{Platform Target} & \textbf{Keterbatasan Kunci} & \textbf{Posisi Proyek Capstone} \\
-\hline
-Nav2, DWA, IBVS (Macenski et al., 2020; Fox et al., 1997) & Navigasi peta metrik \& kendali lokal & Robot fisik ROS 2 & Peta usang di ruang dinamis; lokal bersifat \textit{myopic} & Dipertahankan sebagai pengaman LiDAR 10 Hz \& pembanding batas atas statis \\
-\hline
-ACT, OpenVLA, $\pi_0$, SmolVLA (Zhao et al., 2023; Black et al., 2024) & Kebijakan visual \textit{action-chunked} \& VLA & GPU / robot manipulasi & \textit{Open-loop} tanpa dinamika maju atau RAM $>8$ GB & Diuji sebagai pembanding GC-ACT setara masukan FPV \\
-\hline
-LeWM, HWM, H-JEPA (Maes et al., 2026; Zhang et al., 2026) & Model dunia laten hierarkis & GPU simulasi \textit{top-down} & Belum diuji FPV kalang tertutup \textit{edge} \& tanpa akselerator FPGA & Diperluas ke FPV 2-DOF JetAuto, NMPC $\le 180$ ms, \& \textit{persistence-gated residual} \\
-\hline
-Spike-driven TF, QKFormer, Multi-LRA, LNM (Yao et al., 2023; Jahns et al., 2025) & Arsitektur \textit{Spiking Transformer} \& neuron & GPU klasifikasi citra & Fokus akurasi klasifikasi, bukan prediksi laten kontinu & Dieksplorasi dalam alokasi hibrida 9 modul H-JEPA dengan KD \& readout kontinu \\
-\hline
-SpikeTA, ESTU, YANA (Gao et al., 2025; Pachideh et al., 2026) & Akselerator SNN berbasis FPGA & FPGA UltraScale+ / KR260 & Belum memetakan struktur hibrida $E, A, P$ H-JEPA & Dirancang akselerator PS-PL KR260 (H1--H6) terukur PL vs PS-PL+DMA \\
-\hline
-\end{tabular}
+\small\singlespacing
+\caption{Hubungan penelitian terdahulu dengan rancangan Capstone.}
+\label{tab:perbandingan-pustaka}
+\begin{tabularx}{\textwidth}{@{}L{3.8cm}XX@{}}
+\toprule
+\textbf{Rujukan} & \textbf{Aspek yang ditunjukkan} & \textbf{Pemakaian di Capstone} \\
+\midrule
+Nav2 dan ACT \parencite{macenski2020nav2,zhao2023act} & Navigasi berbasis peta dan prediksi rangkaian aksi dari demonstrasi. & Pembanding berpeta dan pembanding visual GC-ACT. \\
+LeWorldModel, HWM, H-JEPA \parencite{maes2026lewm,zhang2026hwm,zhang2026hjepa} & Model laten satu tingkat serta perencanaan hierarkis. & Uji manfaat hierarki dengan pembanding satu tingkat dan hierarkis. \\
+SDSA, Q--K, Multi-LRA \parencite{yao2023spikeDrivenTransformer,zhou2024qkformer,shen2024multiLRA} & Perhatian dan residual pada domain \textit{spike}. & Seleksi varian dengan uji prediksi laten dan navigasi. \\
+SpikeTA, ESTU, YANA \parencite{gao2025spiketa,leone2025estu,pachideh2026yana} & Akselerator SNN dan \textit{Spiking Transformer} pada FPGA. & Acuan pemetaan dan profil kinerja terpisah untuk PL dan PS--PL+DMA. \\
+\bottomrule
+\end{tabularx}
 \end{table}
