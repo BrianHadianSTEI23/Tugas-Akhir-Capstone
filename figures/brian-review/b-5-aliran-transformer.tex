@@ -1,0 +1,43 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,7.72}{Transformer block dataflow in programmable logic}
+\panel{0}{4.18}{22.40}{7.30}{ANN \quad Numeric activation tensors}{ann}
+\panel{0}{.75}{22.40}{4.00}{SNN \quad Spike tensors at unit outputs}{snn}
+\foreach \tag/\y/\dy/\sty/\wire/\bus in {a/5.50/6.40/tensor/link/link}{
+  \port[\sty]{\tag-in}{1.08,\y}{$X$}{1.01cm}
+  \node[block] (\tag-q) at (3.45,\y) {Projection\\Q/K/(V)};
+  \node[block] (\tag-att) at (6.55,\y) {Attention\\and $W_O$};
+  \node[block] (\tag-r1) at (10.04,\y) {Residual I};
+  \node[block] (\tag-mlp) at (13.34,\y) {MLP};
+  \node[block] (\tag-r2) at (16.64,\y) {Residual II};
+  \port[\sty]{\tag-out}{20.88,\y}{$Y$}{1.01cm}
+  \foreach \u/\v in {in/q,q/att,att/r1,r1/mlp,mlp/r2,r2/out}
+    \draw[\wire] (\tag-\u) -- (\tag-\v);
+  \draw[\bus] (\tag-in.north) -- (1.08,\dy) -| (\tag-r1.north)
+    node[net,pos=.50,above] {Shortcut I};
+  \draw[\bus] (\tag-r1.east) -- (11.19,\y) -- (11.19,\dy) -| (\tag-r2.north)
+    node[net,pos=.55,above] {Shortcut II};
+  \node[net] at (8.42,\y+.23) {$H_{\rm att}$};
+  \node[net] at (11.74,\y+.23) {$H$};
+}
+\port[spikes]{si}{.76,2.28}{$X$}{.93cm}
+\node[block,smalltext] (sq) at (2.54,2.28) {Projection\\Q/K/(V)};
+\forkstage{sa}{5.52}{2.28}{3.56}{Attention}{.47/SDSA,-.47/Q--K}{spike}
+\node[block,smalltext] (sw) at (8.25,2.28) {$W_O$};
+\forkstage{srone}{11.11}{2.28}{3.56}{Residual I}{.47/Yao-MS,-.47/Multi-LRA}{spike}
+\node[block,smalltext] (sm) at (14.17,2.28) {MLP};
+\forkstage{srtwo}{17.41}{2.28}{3.70}{Residual II}{.47/Yao-MS,-.47/Multi-LRA}{spike}
+\port[spikes]{sy}{21.70,2.28}{$Y$}{.93cm}
+\foreach \a/\b in {si.east/sq.west,sq.east/sa-in,sa-out/sw.west,sw.east/srone-in,srone-out/sm.west,sm.east/srtwo-in,srtwo-out/sy.west}
+  \draw[spike] (\a) -- (\b);
+\draw[statewire] (si.south) -- (.76,1.13) -| (srone-in);
+\draw[statewire] (13.21,2.28) -- (13.21,1.13) -| (srtwo-in);
+\node[net] at (4.89,1.13) {Shortcut I};
+\node[net] at (14.55,1.13) {Shortcut II};
+\fignote{.18,4.57}{22.0cm}{Scaled dot-product attention. Each residual combines the main branch with a numeric shortcut.}
+\fignote{0,.25}{22.16cm}{\textbf{Companion to Figure B.5 and DOCX Figure III.3.}
+SDSA uses $V$ and Q--K uses $Q,K$. Both residuals use the shortcut type selected in Stage I.}
+\end{tikzpicture}
+\end{document}

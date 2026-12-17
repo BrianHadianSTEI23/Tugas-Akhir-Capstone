@@ -1,0 +1,37 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,9.00}{Stage I — Hybrid architecture selection}
+\node[tensor,smalltext] (ref) at (1.55,7.04) {Three-level\\H-JEPA ANN reference};
+\forkstage{assign}{6.15}{7.04}{4.60}{Module assignment}{.48/ANN,-.48/SNN}{spike}
+\forkstage{encode}{12.10}{7.04}{4.84}{Visual encoding}{.61/Direct input,0/Rate coding,-.61/TTFS}{spike}
+\node[block] (shortlist) at (18.20,7.04) {Screen and\\shortlist assignments};
+\draw[spike] (ref.east) -- (assign-in);
+\draw[spike] (assign-out) -- (encode-in);
+\draw[spike] (encode-out) -- (shortlist.west);
+\draw[spike] (8.90,7.04) -- (8.90,8.38) -- (15.20,8.38) -- (15.20,7.04);
+\fill[snn] (8.90,7.04) circle (1.1pt) (15.20,7.04) circle (1.1pt);
+\node[net] at (11.01,8.38) {ANN visual encoder keeps conventional input};
+\node[net] at (9.34,6.76) {$E^{(1)}$ is SNN};
+
+\forkstage{neu}{2.62}{3.97}{4.78}{Spiking neuron}{.47/LIF,-.47/Polynomial LNM}{spike}
+\forkstage{att}{8.53}{3.97}{4.78}{Spiking attention}{.47/SDSA,-.47/Spike-form Q--K}{spike}
+\forkstage{res}{14.44}{3.97}{4.78}{Spiking residual}{.47/Yao membrane shortcut,-.47/Multi-LRA}{spike}
+\forkstage{train}{20.35}{3.97}{4.78}{Training strategy}{.47/No distillation,-.47/Knowledge distillation}{spike}
+\draw[spike] (shortlist.south) -- (18.20,5.57) -- (-.23,5.57) |- (neu-in);
+\node[net] at (9.42,5.57) {Shortlisted hybrid assignments};
+\draw[spike] (neu-out) -- (att-in);
+\draw[spike] (att-out) -- (res-in);
+\draw[spike] (res-out) -- (train-in);
+\node[smalltext] at (8.53,2.64) {Eight internal SNN combinations. The Yao MLP stays fixed.};
+
+\node[block] (score) at (17.72,1.65) {Compare candidates};
+\node[gate,aspect=3.3] (pick) at (11.77,1.65) {Select model};
+\node[spikes] (frozen) at (4.80,1.65) {Freeze selected hybrid model};
+\draw[spike] (train-out) -- (23.10,3.97) |- (score.east);
+\draw[spike] (score) -- (pick);
+\draw[spike] (pick) -- (frozen);
+\fignote{0,.57}{23.0cm}{Selection uses latent prediction error, rollout stability, spike activity, and navigation success. The frozen model is passed to Stage II.}
+\end{tikzpicture}
+\end{document}

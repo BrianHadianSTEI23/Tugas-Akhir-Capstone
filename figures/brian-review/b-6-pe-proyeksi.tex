@@ -1,0 +1,46 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,8.10}{Processing element for ANN and SNN projections}
+\panel{0}{4.66}{21.10}{7.71}{ANN \quad Dense multiply and accumulate}{ann}
+\panel{0}{.94}{21.10}{4.50}{SNN \quad Weight selection and membrane feedback}{snn}
+\port{a}{1.33,6.08}{$x_j,w_{ij}$}{1.63cm}
+\node[op] (mul) at (4.12,6.08) {$\times$};
+\node[block] (mac) at (7.31,6.08) {Reduction +\\DSP accumulator};
+\node[block] (bn) at (12.23,6.08) {Layer-specific\\bias / activation};
+\port{y}{19.38,6.08}{$y_i$}{1.42cm}
+\draw[link] (a) -- (mul);
+\draw[link] (mul) -- (mac) node[net,midway,above] {$w_{ij}x_j$};
+\draw[link] (mac) -- (bn) node[net,midway,above] {$p_i=\sum_j w_{ij}x_j$};
+\draw[link] (bn) -- (y);
+\node[block,trapezium,shape border rotate=270,trapezium left angle=74,trapezium right angle=74] (mux) at (4.12,2.68) {MUX};
+\port[spikes]{sp}{1.33,3.38}{$s_{j,\tau}$}{1.63cm}
+\node[anchor=east] (w) at (2.88,2.81) {$w_{ij}$};
+\node[anchor=east] (zero) at (2.88,2.53) {$0$};
+\node[block] (red) at (7.31,2.68) {Adder tree\\+ accumulation};
+\forkstage{neuron}{12.23}{2.68}{4.03}{Neuron dynamics}{.47/LIF,-.47/LNM (Horner)}{link}
+\node[op] (cmp) at (15.22,2.68) {$\ge$};
+\port[spikes]{s}{19.38,2.68}{$S_{i,\tau}$}{1.42cm}
+\node[ram,aspect=.08] (memu) at (8.62,1.53) {Membrane BRAM};
+\node[block] (reset) at (15.22,1.51) {Reset};
+\draw[spike] (sp.east) -| (mux.north);
+\draw[mem] (w.east) -- ($(mux.west)+(0,.13)$);
+\draw[mem] (zero.east) -- ($(mux.west)+(0,-.15)$);
+\draw[link] (mux) -- (red) node[net,midway,above] {$w_{ij}s_{j,\tau}$};
+\draw[link] (red.east) -- (neuron-in) node[net,midway,above] {$I_{i,\tau}$};
+\draw[statewire] (neuron-out) -- (cmp.west) node[net,midway,above] {$\tilde U_{i,\tau}$};
+\draw[spike] (cmp) -- (s);
+\node[anchor=south,smalltext] at (15.22,3.19) {$v_{\rm th}$};
+\draw[link] (15.22,3.22) -- (cmp.north);
+\draw[spike] (cmp) -- (reset);
+\draw[statewire] (14.44,2.68) |- (reset.west);
+\fill[state] (14.44,2.68) circle (1.12pt);
+\draw[statewire] (reset.south) -- (15.22,1.06) -- (8.62,1.06) -- (memu.south);
+\node[net] at (12.35,1.23) {$U_{i,\tau}$};
+\draw[statewire] (memu.east) -| (11.59,1.71)
+  node[net,pos=.24,above] {$U_{i,\tau-1}$};
+\fignote{0,.37}{20.92cm}{\textbf{Figure B.6, also DOCX Figure III.4.}
+The ANN register emits an activation. The SNN register emits a spike and the reset unit writes back the membrane state.}
+\end{tikzpicture}
+\end{document}

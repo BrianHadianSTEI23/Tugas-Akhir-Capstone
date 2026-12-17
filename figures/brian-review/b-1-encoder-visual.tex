@@ -1,0 +1,53 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,9.07}{Level-1 visual encoder $E^{(1)}$}
+\panel{0}{5.02}{22.9}{8.67}{ANN \quad Patch embedding, ViT block, and latent projection}{ann}
+\panel{0}{-.32}{22.9}{4.86}{SNN \quad Visual encoding, spiking block, and latent readout}{snn}
+\port{a0}{.97,6.92}{$o_t$ RGB}{1.28cm}
+\node[block] (a1) at (3.16,6.92) {Normalize, patch\\and position};
+\node[block] (a2) at (6.42,6.92) {Linear MAC\\$Q,K,V$};
+\node[block] (a3) at (9.12,6.92) {Dot-product\\+ softmax};
+\node[block] (a4) at (12.03,6.92) {$W_O$, residual\\and LayerNorm};
+\node[block] (a5) at (15.12,6.92) {Two-layer MLP\\+ residual/norm.};
+\node[block] (a6) at (18.07,6.92) {CLS / pooling\\+ latent projection};
+\port{ao}{21.53,6.92}{$z_t^{(1)}$}{1.41cm}
+\foreach \a/\b in {a0/a1,a1/a2,a2/a3,a3/a4,a4/a5,a5/a6,a6/ao}\draw[link] (\a) -- (\b);
+\draw[link] (a1.north) -- (3.16,7.79) -| (a4.north) node[net,pos=.5,above] {$X$ (shortcut)};
+\node[ram,aspect=.08] (aw) at (6.42,5.66) {Weight BRAM};
+\node[tensor] (ab) at (11.08,5.66) {Token and residual buffer};
+\node[block] (af) at (17.85,5.66) {FSM / AGU \quad ViT $\times L_1$};
+\draw[mem] (aw) -- (a2);
+\draw[twoway] (ab.north) -| (a4.south);
+\draw[ctrl] (af) -- (a6);
+
+\port[spikes]{s0}{.71,2.66}{$o_t$}{.85cm}
+\node[block,smalltext] (s1) at (2.23,2.66) {Normalize\\and patch};
+\forkstage{code}{4.90}{2.66}{2.85}{Visual encoding}{.61/Direct input,0/Rate coding,-.61/TTFS}{spike}
+\node[block,smalltext] (proj) at (7.12,2.66) {Synaptic\\projection};
+\forkstage{neu}{9.55}{2.66}{2.63}{Neuron dynamics}{.47/LIF,-.47/LNM}{link}
+\forkstage{att}{12.67}{2.66}{2.84}{Attention}{.47/SDSA,-.47/Q--K}{spike}
+\forkstage{res}{15.99}{2.66}{2.91}{Residual}{.47/Yao-MS,-.47/Multi-LRA}{spike}
+\node[block,smalltext] (mlp) at (18.25,2.66) {Yao\\MLP};
+\node[block,smalltext] (ro) at (20.25,2.66) {CLS across $T$\\+ linear readout};
+\port{so}{22.27,2.66}{$z_t^{(1)}$}{.95cm}
+\draw[link] (s0) -- (s1);
+\draw[link] (s1.east) -- (code-in);
+\draw[spike] (code-out) -- (proj.west);
+\draw[link] (proj.east) -- (neu-in);
+\draw[spike] (neu-out) -- (att-in);
+\draw[spike] (att-out) -- (res-in);
+\draw[spike] (res-out) -- (mlp.west);
+\draw[spike] (mlp) -- (ro);
+\draw[link] (ro) -- (so);
+\draw[statewire] (code-out) -- (6.39,2.66) -- (6.39,1.24) -| (res-in);
+\node[net] at (13.29,1.24) {Membrane / spike shortcut};
+\node[ram,aspect=.07] (sw) at (7.12,.65) {Weights and scales};
+\node[ram,aspect=.07] (sb) at (12.72,.50) {Membrane / spike buffer};
+\node[block] (sf) at (19.95,.65) {Step FSM $\tau=1,\ldots,T$};
+\draw[mem] (sw) -- (proj);
+\draw[ctrl] (sf) -- (ro);
+\fignote{0,-.91}{22.7cm}{\textbf{Figure B.1.} Both paths map one RGB observation to $z_t^{(1)}$. Each dashed group routes the candidate through its selected variant.}
+\end{tikzpicture}
+\end{document}

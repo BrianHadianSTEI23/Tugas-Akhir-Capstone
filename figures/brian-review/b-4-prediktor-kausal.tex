@@ -1,0 +1,52 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,9.98}{Action-conditioned causal predictor $P^{(\ell)}$}
+\panel{0}{5.25}{23.8}{9.57}{ANN \quad AdaLN, causal attention, and latent projection}{ann}
+\panel{0}{.65}{23.8}{5.08}{SNN \quad Causal spiking attention and numeric readout}{snn}
+\port{az}{1.04,7.35}{$z_{1:t}^{(\ell)}$}{1.4cm}
+\node[block] (ap) at (3.16,7.35) {Projection\\+ position};
+\node[block] (ada) at (5.61,7.35) {AdaLN +\\MAC $Q,K,V$};
+\node[block] (aa) at (8.86,7.35) {Scaled scores + mask\\+ softmax $\times V$};
+\node[block] (ares) at (12.43,7.35) {$W_O$ and\\attention residual};
+\node[block] (am) at (15.84,7.35) {Conditional MLP\\+ residual};
+\node[block] (ar) at (19.10,7.35) {LayerNorm\\+ projection};
+\port{ao}{22.23,7.35}{$\hat z_{t+\Delta_\ell}^{(\ell)}$}{1.66cm}
+\foreach \a/\b in {az/ap,ap/ada,ada/aa,aa/ares,ares/am,am/ar,ar/ao}\draw[link] (\a) -- (\b);
+\port{ac}{3.10,8.53}{$a_{1:t}^{(\ell)}$}{1.47cm}
+\draw[action] (ac.east) -- (15.84,8.53) -- (am.north);
+\draw[action] (5.61,8.53) -- (ada.north);
+\draw[action] (12.43,8.53) -- (ares.north);
+\fill[state] (5.61,8.53) circle (1pt) (12.43,8.53) circle (1pt);
+\node[ram,aspect=.07] (aw) at (5.61,5.93) {Weights and KV cache};
+\node[block] (af) at (9.40,5.93) {FSM \quad $j\le i$, block $\times L_P$};
+\draw[mem] (aw) -- (ada);
+\draw[ctrl] (af.north) -| (aa.south);
+\fignote{13.28,5.95}{9.95cm}{Action embeddings condition both attention and MLP. Both residuals operate on numeric activations.}
+
+\port{sz}{1.04,3.04}{$z_{1:t}^{(\ell)}$}{1.4cm}
+\node[block] (sp) at (3.16,3.04) {Current/spikes\\project + pos.};
+\node[block] (sq) at (5.99,3.04) {Q/K/(V) spike\\action-conditioned};
+\forkstage{sa}{8.87}{3.04}{2.85}{Causal attention}{.47/SDSA,-.47/Q--K}{spike}
+\forkstage{sr}{12.15}{3.04}{2.85}{Residual}{.47/Yao-MS,-.47/Multi-LRA}{spike}
+\node[block,smalltext] (sm) at (14.82,3.04) {Conditional\\Yao MLP};
+\forkstage{suopt}{17.40}{3.04}{2.74}{Neuron dynamics}{.47/LIF,-.47/LNM}{link}
+\node[block,smalltext] (so) at (20.47,3.04) {Integrate across $T$\\+ latent projection};
+\port{sf}{22.92,3.04}{$\hat z_{t+\Delta_\ell}^{(\ell)}$}{1.22cm}
+\foreach \a/\b in {sz/sp,so/sf}\draw[link] (\a) -- (\b);
+\foreach \a/\b in {sp.east/sq.west,sq.east/sa-in,sa-out/sr-in,sr-out/sm.west,suopt-out/so.west}\draw[spike] (\a) -- (\b);
+\draw[link] (sm.east) -- (suopt-in);
+\port{sc}{3.10,4.07}{$a_{1:t}^{(\ell)}$}{1.47cm}
+\draw[action] (sc.east) -- (4.55,4.07) -- (4.55,4.30) -- (14.82,4.30) -- (sm.north);
+\draw[action] (5.99,4.30) -- (sq.north);
+\fill[state] (5.99,4.30) circle (1pt);
+\node[ram,aspect=.07] (sw) at (5.99,1.70) {Weights and thresholds};
+\node[block] (fsm) at (9.69,1.32) {FSM \quad $j\le i$, $\tau=1,\ldots,T$};
+\node[ram,aspect=.07] (su) at (17.40,1.32) {Membrane and spikes};
+\draw[mem] (sw) -- (sq);
+\draw[ctrl] (fsm.north) -| (8.87,2.07);
+\draw[statewire,<->] (su.north) -- (17.40,2.07);
+\fignote{0,.35}{23.60cm}{\textbf{Figure B.4.} $E^{(\ell)}$ supplies latent history and $A^{(\ell)}$ supplies action history. Both paths predict a latent at the same level using present and past tokens only.}
+\end{tikzpicture}
+\end{document}

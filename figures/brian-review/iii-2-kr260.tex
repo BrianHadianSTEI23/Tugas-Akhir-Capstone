@@ -1,0 +1,76 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,10.43}{KR260 accelerator PS--PL integration}
+\panel{3.05}{2.38}{6.45}{9.89}{Processing System}{ann}
+\panel{8.01}{2.38}{22.75}{9.89}{Programmable Logic (PL)}{snn}
+
+\node[band,text=black] at (0,9.61) {External to KR260};
+\node[block,text width=1.90cm] (host) at (1.10,7.97) {AMR / test host\\$o_t,\ a_t$};
+\node[block,text width=2.40cm] (arm) at (4.59,7.97)
+  {\textbf{Cortex-A53}\\Level scheduling};
+\node[block,text width=2.40cm] (cfg) at (4.59,6.70)
+  {Configuration\\and status};
+\node[block,text width=2.40cm] (dma) at (4.59,5.29)
+  {DMA transfers\\Input / output};
+\node[block,text width=2.40cm] (ddrc) at (4.59,3.82)
+  {PS DDR controller};
+\node[ram,aspect=.09] (ddr) at (2.1,1.17) {External DDR4 (4 GB)};
+\draw[twoway] (host.east) -- (arm.west);
+\draw[ctrl] (arm.south) -- (cfg.north);
+\draw[ctrl] ($(arm.west)+(0,-.40)$) -- (3.23,7.57) |- (dma.west);
+\draw[twoway] (dma.south) -- (ddrc.north);
+\draw[twoway] (ddrc.south) |- (ddr.east);
+\fignote{.05,.37}{5.7cm}{Bulk weights, frames, and latent logs.}
+
+\port{rx}{8.98,5.99}{Input FIFO}{1.52cm}
+\port{tx}{22.02,5.99}{Output}{1.20cm}
+\node[block,text width=3.5cm] (ctrl) at (15.50,8.27)
+  {FSM and level scheduler\\\texttt{valid/ready}, CE};
+\node[block,text width=2.03cm] (act) at (12.0,7.70)
+  {Action encoder\\$A^{(1..3)}$};
+\forkstage{att}{11.22}{5.99}{2.60}{Attention}{.61/ANN,0/SDSA,-.61/Q--K}{link}
+\forkstage{mlp}{14.04}{5.99}{2.63}{Projection}{.47/MAC,-.47/Spike gating}{link}
+\forkstage{neur}{16.88}{5.99}{2.62}{Neuron}{.61/Bypass,0/LIF,-.61/LNM}{link}
+\forkstage{res}{19.80}{5.99}{2.77}{Residual}{.61/{Add/norm.},0/Yao-MS,-.61/Multi-LRA}{link}
+\node[ram,aspect=.10] (w) at (10.15,3.51)
+  {\shortstack{BRAM/URAM\\Weight tiles}};
+\node[ram,aspect=.09] (buf) at (15.15,3.51)
+  {\shortstack{Latent, action, spike\\FIFO / ping-pong}};
+\node[ram,aspect=.09] (u) at (18.38,3.51)
+  {\shortstack{Local membrane\\BRAM}};
+\draw[link] (dma.east) -- (7.05,5.29) |- (rx.west);
+\node[net] at (7.06,6.36) {AXI-Stream};
+\draw[ctrl] (cfg.east) -- (7.61,6.70) -- (7.61,8.81) -- (14.46,8.81) -| (ctrl.north west)
+  node[net,pos=.65,above] {AXI4-Lite (H1--H6)};
+\draw[ctrl] (ctrl.north) -- (15.50,9.10) -- (6.89,9.10) |- ($(cfg.east)+(0,.16)$)
+  node[net,pos=.32,above] {IRQ / status};
+\draw[ctrl] (ctrl.south) -- (15.50,7.12) -| (14.04,6.96);
+\draw[link] (rx.east) -- (att-in);
+\draw[action] (rx.north) |- (act.west) node[net,pos=.75,above] {$a_t$};
+\draw[action] (act.east) -- (19.80,7.70) -- (19.80,6.96)
+  node[net,pos=.51,above] {$a^{(\ell)}$};
+\foreach \a/\b in {att-out/mlp-in,mlp-out/neur-in,neur-out/res-in,res-out/tx.west}\draw[link] (\a) -- (\b);
+\draw[link] (tx.south) -- (22.02,2.74) -- (7.04,2.74) |- ($(dma.east)+(0,-.18)$)
+  node[net,pos=.32,above] {AXI-Stream output $\hat z^{(\ell)}_{t+\Delta_\ell}$};
+\draw[mem] (ddr.east) -- (10.15,1.17) -- (w.south) node[net,pos=.53,above] {AXI-MM (weight tiles)};
+\draw[mem] (w.north) -- (10.15,4.54) -| (11.22,5.02);
+\draw[mem] (10.15,4.54) -| (13.62,5.02);
+\draw[link] (buf.north) -- (15.15,4.77) -| (14.65,5.02);
+\draw[statewire,<->] (u.north) -- (18.38,4.62) -| (16.88,5.02)
+  node[net,midway,right] {$U_{t-1},U_t$};
+
+\foreach \x/\y/\col/\txt in {
+  15.40/1.64/ann/Data,17.37/1.64/state/Action,
+  19.60/1.64/state/Membrane state,
+  15.40/1.09/weight/Weights,17.37/1.09/control/Control and status}{
+  \fill[\col] (\x,\y-.115) rectangle ++(.24,.23);
+  \node[smalltext,anchor=west] at (\x+.29,\y) {\txt};
+}
+\draw[white,line width=.4pt] (19.62,1.61) -- (19.82,1.61)
+  (19.62,1.67) -- (19.82,1.67);
+\draw[white,densely dashed,line width=.4pt] (17.39,1.09) -- (17.59,1.09);
+\fignote{8.04,.32}{14.55cm}{\textbf{Figure III.2.} PS--PL boundary and selected compute paths. ANN bypasses spiking-neuron dynamics.}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,55 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,7.71}{Research schedule}
+\node[anchor=east,text=control] at (22.06,7.71) {January--June 2027};
+\def\scale{.084}
+\def\xstart{6.85}
+\fill[black!8] (0,6.66) rectangle (22.054,7.19);
+\node[band,text=black] at (.12,6.93) {Work package};
+\node[band,text=black] at (5.48,6.93) {ID};
+\foreach \a/\b/\m/\j in {0/31/Jan/0,31/59/Feb/1,59/90/Mar/2,90/120/Apr/3,120/151/May/4,151/181/Jun/5}{
+  \pgfmathsetmacro{\xa}{\xstart+\a*\scale}
+  \pgfmathsetmacro{\xb}{\xstart+\b*\scale}
+  \pgfmathsetmacro{\xh}{\xstart+(\a+15)*\scale}
+  \ifodd\j\fill[ann!5] (\xa,1.06) rectangle (\xb,6.66);\fi
+  \draw[rulecolor,line width=.45pt] (\xa,1.06) -- (\xa,7.19);
+  \draw[rulecolor!75,densely dotted] (\xh,1.06) -- (\xh,6.66);
+  \node[band,text=black,anchor=center] at ({(\xa+\xb)/2},6.93) {\m};
+}
+\foreach \i/\id/\task in {
+  1/B01--02/Stage I protocol and \textit{baseline} ANN,
+  2/B03--05/SNN primitives and conversion,
+  3/B06--07/\textit{Spiking Transformer} and test harness,
+  4/B08--11/Stage I experiments,
+  5/B12--13/Model freeze and workload profiling,
+  6/B14--15/Hardware design (H1--H6),
+  7/B16--17/Datapath build and integration,
+  8/B18--19/KR260 characterization and tests,
+  9/B20/{Writing, defense, and revisions}}{
+  \pgfmathsetmacro{\y}{6.66-(\i-.5)*.6222}
+  \node[anchor=west] at (.12,\y) {\task};
+  \node[anchor=west,smalltext] at (5.49,\y) {\id};
+  \draw[rulecolor!65,line width=.4pt] (0,\y-.3111) -- (22.054,\y-.3111);
+}
+% Offset zero is Jan 1; right ends are exclusive so date ranges are inclusive.
+\foreach \i/\a/\b/\col in {
+  1/3/14/ann,2/17/35/ann,3/38/49/ann,4/52/77/snn,5/80/84/snn,
+  5/87/91/state,6/94/105/state,7/108/119/state,8/122/133/state,9/136/148/control}{
+  \pgfmathsetmacro{\y}{6.66-(\i-.5)*.6222}
+  \fill[\col] ({\xstart+\a*\scale},\y-.125) rectangle ({\xstart+\b*\scale},\y+.125);
+}
+\draw[control,densely dashed,fill=control!8]
+  ({\xstart+151*\scale},1.24) rectangle ({\xstart+181*\scale},1.49);
+\foreach \day/\y/\labeltext in {84/3.86/25 Mar,133/1.99/13 May}{
+  \node[diamond,inner sep=1.9pt,fill=weight,draw=white] at ({\xstart+\day*\scale},\y) {};
+  \node[anchor=south,smalltext,text=weight,inner sep=1pt]
+    at ({\xstart+\day*\scale},\y+.14) {\labeltext};
+}
+\draw[black,line width=.5pt] (0,1.06) rectangle (22.054,7.19);
+\fignote{0,.72}{21.92cm}{Blue: model preparation. Green: Stage I. Purple: Stage II.
+Diamonds mark the model freeze and the end of KR260 evaluation. The dashed bar marks the June buffer.}
+\fignote{0,.20}{21.92cm}{\textbf{Figure IV.1.} B01--B20 work-package dates from Appendix A.}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,239 @@
+\documentclass[tikz,border=4mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric,shapes.misc}
+
+\definecolor{ink}{HTML}{24354A}
+\definecolor{ann}{HTML}{235483}
+\definecolor{snn}{HTML}{176B60}
+\definecolor{state}{HTML}{584886}
+\definecolor{weight}{HTML}{88571B}
+\definecolor{control}{HTML}{536379}
+\definecolor{linegray}{HTML}{A5B4C4}
+
+\tikzset{
+  font=\sffamily\fontsize{8.2}{9.5}\selectfont,
+  every node/.style={text=ink,inner sep=1.6pt,align=center},
+  title/.style={font=\sffamily\bfseries\fontsize{13}{15}\selectfont,anchor=west},
+  band/.style={font=\sffamily\bfseries\fontsize{9}{10}\selectfont,anchor=west},
+  tinytext/.style={font=\sffamily\fontsize{7.5}{8.5}\selectfont},
+  block/.style={draw=ink,line width=.5pt,fill=white,minimum height=.62cm},
+  op/.style={block,circle,minimum size=.52cm,inner sep=0pt},
+  reg/.style={block,fill=ann!8,minimum height=.64cm},
+  ram/.style={block,cylinder,shape border rotate=90,aspect=.23,
+              fill=weight!10,minimum width=1.28cm,minimum height=.72cm},
+  mux/.style={block,trapezium,shape border rotate=270,trapezium left angle=75,
+              trapezium right angle=75,minimum width=.72cm,inner sep=2pt},
+  wire/.style={-{Stealth[length=1.65mm,width=1.25mm]},line width=.64pt,draw=ann},
+  spike/.style={wire,draw=snn},
+  voltage/.style={wire,draw=state,double=white,double distance=.36pt,line width=.44pt},
+  weights/.style={wire,draw=weight},
+  cmd/.style={wire,draw=control,densely dashed},
+  net/.style={tinytext,inner sep=1pt,fill=white},
+  lane/.style={tinytext,font=\sffamily\bfseries\fontsize{7.5}{8.5}\selectfont,anchor=west},
+}
+
+% A separate storage outline and the three front cells mark a buffered port.
+\newcommand{\buffer}[4]{%
+  \node[reg,minimum width=#4,minimum height=.70cm,inner xsep=4pt]
+    (#1) at (#2) {\raisebox{.8ex}{#3}};
+  \foreach \offset in {-.22,0,.22}
+    \draw[ann!65,line width=.35pt,fill=white]
+      ($(#1.south)+(\offset-.08,.07)$) rectangle ++(.16,.13);
+}
+\newcommand{\engine}[6]{%
+  \fill[#6!3] (#1,#2) rectangle (#3,#4);
+  \fill[#6!12] (#1,#4-.59) rectangle (#3,#4);
+  \draw[linegray,line width=.5pt] (#1,#2) rectangle (#3,#4);
+  \node[band,text=#6] at (#1+.16,#4-.295) {#5};
+}
+\newcommand{\captionline}[3]{\node[anchor=west,align=left,text width=24.18cm,#3] at (#1) {#2};}
+
+\begin{document}
+\begin{tikzpicture}
+\node[title] at (0,16.0) {Datapath akselerator H-JEPA pada KR260};
+\node[anchor=east,text=control] at (24.65,16.0)
+  {Kernel untuk $E^{(\ell)}$, $A^{(\ell)}$, dan $P^{(\ell)}$};
+
+% Aligned engine columns support direct comparison without implying that
+% their isolated ports are hardwired together for every H-JEPA module.
+\fill[ann] (0,14.94) rectangle (24.65,15.48);
+\node[band,text=white] at (.17,15.21) {ANN};
+\node[anchor=east,text=white] at (24.47,15.21) {Aktivasi dan bobot \textit{fixed-point}};
+\engine{0}{10.0}{10.0}{14.78}{(a) Proyeksi / MLP}{ann}
+\engine{10.17}{10.0}{18.52}{14.78}{(b) Perhatian \textit{scaled dot-product}}{ann}
+\engine{18.69}{10.0}{24.65}{14.78}{(c) Residual kontinu}{ann}
+
+% (a) Dense matrix/MLP PE: representative parallel lanes.
+\buffer{ain}{.96,13.08}{Aktivasi}{1.46cm}
+\buffer{aw}{.96,11.78}{Bobot}{1.48cm}
+\node[tinytext] at (1.18,11.18) {BRAM/URAM};
+\node[reg] (aop) at (2.65,12.43) {Reg.\\operan};
+\node[op] (am1) at (4.05,12.94) {$\times$};
+\node[op] (am2) at (4.05,11.98) {$\times$};
+\node[tinytext] at (4.05,13.65) {Lajur DSP ($P_{\rm PE}$)};
+\node[op] (ared) at (5.31,12.43) {$+$};
+\node[tinytext] at (5.31,11.66) {Pohon\\reduksi};
+\node[reg] (aacc) at (6.61,12.43) {Akum.\\lebar};
+\node[block] (apost) at (8.08,12.43) {Bias / akt.\\ / norm.};
+\buffer{aout}{9.44,12.43}{$y_i$}{.66cm}
+\node[block] (agu) at (2.16,10.65) {AGU / \textit{fetch}};
+\draw[wire] (ain.east) -| (aop.north) node[net,pos=.20,above] {$x_j$};
+\draw[weights] (aw.east) -| (aop.south) node[net,pos=.19,above] {$w_{ij}$};
+\draw[wire] (aop.east) -- (3.36,12.43) |- (am1.west);
+\draw[wire] (3.36,12.43) |- (am2.west);
+\fill[ann] (3.36,12.43) circle (1.05pt);
+\draw[wire] (am1.east) -- (4.68,12.94) |- (ared.north west);
+\draw[wire] (am2.east) -- (4.68,11.98) |- (ared.south west);
+\draw[wire] (ared.east) -- (aacc.west);
+\draw[wire] (aacc.east) -- (apost.west) node[net,midway,above=10pt] {$p_i$};
+\draw[wire] (apost.east) -- (aout.west);
+\draw[cmd] (agu.west) -- (.15,10.65) |- (aw.west);
+\draw[cmd] (agu.east) -| (aacc.south);
+\node[anchor=east,tinytext] at (9.88,10.38) {$p_i=\sum_j w_{ij}x_j$ \quad \texttt{valid/ready} pada keluaran};
+
+% (b) Dense attention: V bypasses the score-generation chain.
+\buffer{aqkv}{11.00,12.85}{$Q,K,V$}{1.14cm}
+\node[block] (dot) at (12.65,12.85) {$QK^{\mathsf T}$\\skala $\sqrt{d_k}$};
+\node[block] (softmax) at (14.65,12.85) {Masker kausal\\+ softmax};
+\node[op] (timesv) at (16.03,12.85) {$\times$};
+\node[block] (wo) at (17.08,12.85) {$W_O$};
+\draw[wire] (aqkv.east) -- (dot.west) node[net,midway,above=10pt] {$Q,K$};
+\draw[wire] (dot.east) -- (softmax.west);
+\draw[wire] (softmax.east) -- (timesv.west) node[net,midway,above=10pt] {$\alpha$};
+\draw[wire] (aqkv.south) -- (11,11.39) -| (timesv.south)
+  node[net,pos=.54,below] {$V$};
+\draw[wire] (timesv.east) -- (wo.west);
+\draw[wire] (wo.east) -- (18.35,12.85) node[net,midway,above=2pt] {$H_{\rm att}$};
+\node[tinytext,anchor=west] at (10.38,10.63)
+  {$\alpha=\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k}+M)$};
+
+% (c) Continuous addition followed by normalization.
+\node (ax) at (19.29,12.98) {$X$};
+\node (af) at (19.35,11.82) {$F(X)$};
+\node[op] (aplus) at (20.58,12.98) {$+$};
+\node[block,minimum width=1.33cm] (norm) at (22.41,12.98) {LayerNorm};
+\draw[wire] (ax.east) -- (aplus.west);
+\draw[wire] (af.east) -| (aplus.south);
+\draw[wire] (aplus.east) -- (norm.west) node[net,midway,above=9pt] {$X+F(X)$};
+\draw[wire] (norm.east) -- (24.44,12.98) node[net,midway,above] {$Y_{\rm res}$};
+
+\fill[snn] (0,9.19) rectangle (24.65,9.73);
+\node[band,text=white] at (.17,9.46) {SNN};
+\node[anchor=east,text=white] at (24.47,9.46)
+  {Spike 1-bit, arus dan potensial membran multi-bit};
+\engine{0}{2.13}{10.0}{9.03}{(d) Proyeksi sinaptik / \textit{spike-driven} MLP}{snn}
+\engine{10.17}{2.13}{18.52}{9.03}{(e) Perhatian \textit{spike-form}}{snn}
+\engine{18.69}{2.13}{24.65}{9.03}{(f) Residual SNN}{snn}
+
+% (d) Weight gating, balanced reduction, neuron update and local state.
+\buffer{sin}{.96,7.72}{Spike $S_t$}{1.48cm}
+\buffer{sw}{.96,6.31}{Bobot}{1.48cm}
+\node[tinytext] at (.96,5.45) {BRAM/URAM};
+\node (s0) at (1.77,5.73) {$0$};
+\node[mux] (gate) at (2.62,6.32) {};
+\node[tinytext] at (2.61,5.46) {Bank MUX};
+\node[op] (sadd1) at (3.76,6.67) {$+$};
+\node[op] (sadd2) at (3.76,5.99) {$+$};
+\node[op] (sred) at (4.62,6.32) {$+$};
+\node[reg] (sacc) at (5.60,6.32) {Akum.\\arus};
+\node[block] (upd) at (7.04,6.32) {LIF / LNM\\(Horner)};
+\node[op,minimum size=.62cm] (cmp) at (8.39,6.32) {$\geq$};
+\buffer{sout}{9.52,6.32}{$S_{i,t}$}{.72cm}
+\node[tinytext] at (8.38,7.24) {$v_{\rm th}$};
+\node[block] (reset) at (8.32,4.61) {Reset};
+\node[ram,minimum width=1.55cm] (statebram) at (7.14,3.41) {BRAM\\membran};
+\node[block] (ce) at (1.38,3.53) {\textit{Skip} / CE\\Kendali langkah};
+\draw[spike] (sin.east) -| (gate.north) node[net,pos=.22,above] {$s_{j,t}$};
+\draw[weights] (sw.east) -- (gate.west) node[net,midway,above=4pt] {$w_{ij}$};
+\draw[weights] (s0.east) -- (2.0,5.73) -- (2.0,6.09) -- ($(gate.west)+(0,-.23)$);
+\draw[wire] ($(gate.east)+(-.028,.12)$) -- (3.14,6.44) |- (sadd1.west);
+\draw[wire] ($(gate.east)+(-.028,-.12)$) -- (3.14,6.20) |- (sadd2.west);
+\draw[wire] (sadd1.east) -- (4.23,6.67) |- (sred.north west);
+\draw[wire] (sadd2.east) -- (4.23,5.99) |- (sred.south west);
+\draw[wire] (sred.east) -- (sacc.west);
+\draw[wire] (sacc.east) -- (upd.west) node[net,midway,above=10pt] {$I_{i,t}$};
+\draw[voltage] (upd.east) -- (cmp.west) node[net,midway,above=10pt] {$\tilde U_{i,t}$};
+\draw[wire] (8.39,7.07) -- (cmp.north);
+\draw[spike] (cmp.east) -- (sout.west);
+\draw[spike] (cmp.south) -- (reset.north);
+\draw[voltage] (upd.south) |- (reset.west);
+\draw[voltage] (reset.south) |- (statebram.east) node[net,pos=.70,below] {$U_{i,t}$};
+\draw[voltage] (statebram.west) -- (6.24,3.41) -- (6.24,5.32) -| (6.76,5.99)
+  node[net,pos=.44,left] {$U_{i,t-1}$};
+\draw[cmd] (ce.east) -| (sacc.south);
+\node[tinytext] at (4.16,7.68) {Pohon penjumlah seimbang\\(ringkasan lajur paralel)};
+\node[anchor=west,tinytext,align=left] at (.20,2.66)
+  {$I_{i,t}=\sum_j w_{ij}s_{j,t}$ \quad MUX memilih $0$ atau $w_{ij}$ per lajur.\\
+   MLP Yao memakai dua proyeksi dengan normalisasi terlipat dan SN.};
+
+% (e) Two alternative attention paths. Separate bypasses carry Q or K.
+\node[lane,text=snn] at (10.38,7.98) {SDSA};
+\node (kv) at (10.75,7.00) {$K,V$};
+\node[op] (kvand) at (11.79,7.00) {$\wedge$};
+\node[block] (pc) at (13.23,7.00) {$\mathcal{P}_c$ + SN};
+\node[op] (qand) at (15.12,7.00) {$\wedge$};
+\node (qport) at (14.20,7.86) {$Q$};
+\draw[spike] (kv.east) -- (kvand.west);
+\draw[spike] (kvand.east) -- (pc.west) node[net,midway,above=9pt] {$K\wedge V$};
+\draw[spike] (pc.east) -- (qand.west) node[net,midway,above=9pt] {$A_{\rm SDSA}$};
+\draw[spike] (qport.east) -| (qand.north);
+
+\node[lane,text=snn] at (10.38,5.74) {Q--K};
+\node (qred) at (10.67,4.76) {$Q$};
+\node[block] (sumq) at (11.88,4.76) {Reduksi\\$\sum Q$};
+\node[block] (qsn) at (13.52,4.76) {SN token /\\kanal};
+\node[op] (kand) at (15.12,4.76) {$\wedge$};
+\node (kport) at (14.20,5.62) {$K$};
+\draw[spike] (qred.east) -- (sumq.west);
+\draw[wire] (sumq.east) -- (qsn.west);
+\draw[spike] (qsn.east) -- (kand.west) node[net,midway,above=9pt] {$A_{\rm QK}$};
+\draw[spike] (kport.east) -| (kand.north);
+
+\node[mux,minimum height=1.28cm] (attmux) at (17.31,5.89) {MUX};
+\draw[spike] (qand.east) -- (16.01,7) |- ($(attmux.west)+(0,.19)$);
+\draw[spike] (kand.east) -- (16.01,4.76) |- ($(attmux.west)+(0,-.19)$);
+\draw[spike] (attmux.east) -- (18.34,5.89) node[net,midway,above=6pt] {$S_{\rm att}$};
+\draw[cmd] (17.31,4.59) -- (attmux.south);
+\node[tinytext] at (17.31,4.29) {Tahap I};
+\node[anchor=west,tinytext,align=left] at (10.38,2.72)
+  {$\mathcal{P}_c$ adalah penjumlahan kolom.\\
+   Masker kausal diterapkan pada konteks prediktor.};
+
+% (f) Membrane accumulation and binary residual logic.
+\node[lane,text=snn] at (18.90,7.98) {Yao-MS};
+\node (ip) at (19.34,7.00) {$I_{\rm sub}$};
+\node (up) at (19.38,6.14) {$U_{l-1}$};
+\node[op] (splus) at (20.49,7.00) {$+$};
+\node[block] (ressn) at (21.91,7.00) {SN};
+\draw[voltage] (ip.east) -- (splus.west);
+\draw[voltage] (up.east) -| (splus.south);
+\draw[voltage] (splus.east) -- (ressn.west) node[net,midway,above] {$U'_l$};
+\node[lane,text=snn] at (18.90,5.66) {Multi-LRA};
+\node (ssub) at (19.48,4.47) {$S_{\rm sub}$\\$S_{l-1}$};
+\node[block,minimum width=2.05cm,minimum height=.86cm] (logic) at (21.51,4.47) {};
+\node[tinytext] at (21.51,4.67) {AND \quad OR};
+\node[tinytext] at (21.51,4.28) {XOR \quad IAND};
+\draw[linegray,line width=.35pt] (logic.west) -- (logic.east);
+\draw[linegray,line width=.35pt] (logic.south) -- (logic.north);
+\draw[spike] (ssub.east) -- (logic.west);
+\node[mux,minimum height=1.28cm] (resmux) at (23.56,5.76) {MUX};
+\draw[spike] (ressn.east) -- (22.72,7) |- ($(resmux.west)+(0,.19)$);
+\draw[spike] (logic.east) -- (22.72,4.47) |- ($(resmux.west)+(0,-.19)$);
+\draw[spike] (resmux.east) -- (24.48,5.76) node[net,midway,above=6pt] {$S_{\rm res}$};
+\draw[cmd] (23.56,4.46) -- (resmux.south);
+\node[tinytext] at (23.56,4.16) {Tahap I};
+
+% Legend and figure caption.
+\draw[wire] (.06,1.69) -- (.77,1.69) node[right] {Data numerik};
+\draw[spike] (4.38,1.69) -- (5.09,1.69) node[right] {Spike};
+\draw[voltage] (7.43,1.69) -- (8.14,1.69) node[right] {Arus / membran pada residual dan neuron};
+\draw[weights] (15.10,1.69) -- (15.81,1.69) node[right] {Bobot / nol};
+\draw[cmd] (19.88,1.69) -- (20.59,1.69) node[right] {Kontrol / konfigurasi};
+\captionline{0,1.01}{\textbf{Gambar B.5.} Unit komputasi ANN dan SNN untuk modul H-JEPA.
+Panel (a)--(f) memperlihatkan kernel pada antarmukanya masing-masing. MUX perhatian dan residual
+menandai opsi yang dipilih pada Tahap~I.}{}
+\captionline{0,.35}{Rancangan berdasarkan proposal Brian Albar Hadian.
+Komposisi visual mengacu pada Fig.~4 SpikeTA (Gao et al., 2025).}{tinytext,text=control}
+\end{tikzpicture}
+\end{document}

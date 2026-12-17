@@ -1,0 +1,46 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,10.0}{Stage II — Accelerator design, implementation, and evaluation}
+\node[tensor,anchor=west] (frozen) at (.06,9.32) {Frozen hybrid model};
+\fignote{5.3,9.32}{18.0cm}{Profile the workload and generate $2^6=64$ starting configurations.}
+\forkstage{h1}{6.33}{7.74}{5.04}{H1 Numeric precision}{.47/Uniform fixed-point,-.47/Mixed fixed-point}{action}
+\forkstage{h2}{12.94}{7.74}{5.04}{H2 PE parallelism}{.47/Shared time-multiplexed PEs,-.47/Partially replicated PE groups}{action}
+\forkstage{h3}{19.55}{7.74}{5.04}{H3 Projection dataflow}{.47/Weight-stationary,-.47/{Partial-sum/output-stationary}}{action}
+\node[block,smalltext] (prof) at (1.57,7.74) {Profile\\workload};
+\draw[action] (1.57,8.97) -- (prof.north);
+\draw[action] (prof.east) -- (h1-in);
+\draw[action] (h1-out) -- (h2-in);
+\draw[action] (h2-out) -- (h3-in);
+\forkstage{h4}{3.79}{5.24}{6.04}{H4 Pipeline organization}{.47/Sequential engine reuse,-.47/Split-engine streaming with FIFOs}{action}
+\forkstage{h5}{11.77}{5.24}{6.04}{H5 Memory organization}{.47/Simple shared buffers,-.47/{Banked BRAM/URAM + double buffering}}{action}
+\forkstage{h6}{19.80}{5.24}{6.04}{H6 Activity management}{.47/Dense clock-driven execution,-.47/{Spike-aware skipping, CE, operand isolation}}{action}
+\draw[action] (h3-out) -- (23.18,7.74) -- (23.18,6.48) -- (.40,6.48) |- (h4-in);
+\draw[action] (h4-out) -- (h5-in);
+\draw[action] (h5-out) -- (h6-in);
+
+\node[block] (check) at (2.08,2.98) {Simulate and\\synthesize (HLS/RTL)};
+\draw[action] (h6-out) -- (23.18,5.24) -- (23.18,4.06) -- (2.08,4.06) -- (check.north);
+\node[net] at (8.06,4.06) {Candidate configurations};
+\node[block] (route) at (6.50,2.98) {Pareto shortlist\\and place-and-route};
+\node[gate,aspect=2.95] (gate) at (11.76,2.98) {\shortstack{Eligible for\\FPGA deployment?}};
+\node[block] (fpga) at (16.75,2.98) {Deploy on\\KR260};
+\testgroup{18.72}{1.86}{23.55}{3.81}{On-board evaluation}{snn}
+\node[spikes,smalltext,inner sep=1.5pt,minimum height=.40cm] at (21.13,3.34) {Hypothesis testing};
+\node[spikes,smalltext,inner sep=1.5pt,minimum height=.40cm] at (21.13,2.82) {Integration testing};
+\node[spikes,smalltext,inner sep=1.5pt,minimum height=.40cm] at (21.13,2.30) {End-to-end evaluation};
+\draw[link] (check) -- (route);
+\draw[link] (route) -- (gate);
+\draw[link] (gate) -- (fpga) node[net,midway,above] {Pass};
+\draw[link] (fpga.east) -- (18.72,2.98);
+\node[block] (reject) at (11.76,.78) {Exclude candidate};
+\draw[ctrl] (gate.south) -- (reject.north) node[net,midway,right] {Fail};
+\fignote{.06,1.28}{10.5cm}{\textbf{Eligibility criteria}\\
+Functional and fixed-point equivalence\\
+$\epsilon_{\rm pred}\le\epsilon_{\max}$ and $S_{\rm nav}\ge S_{\min}$\\
+$R_{\rm PL}\le R_{\rm KR260}$ and post-route $\mathrm{WNS}\ge0$}
+\fignote{16.2,1.18}{7.28cm}{\textbf{Measurement}\\Compare PL-only and PS--PL+DMA. Record $L_{99}$, $E_{\rm inf}$, resource use, prediction, and navigation.}
+\end{tikzpicture}
+\end{document}
+

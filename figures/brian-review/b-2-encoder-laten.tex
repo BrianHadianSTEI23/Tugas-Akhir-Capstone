@@ -1,0 +1,51 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,9.53}{Higher-level latent encoders $E^{(2)}$ and $E^{(3)}$}
+\panel{0}{7.24}{21.7}{9.12}{Level composition}{control}
+\port{z1}{2.3,7.91}{$z^{(1)}$}{1.25cm}
+\node[block] (e2) at (5.2,7.91) {$E^{(2)}$, $s_2=2$};
+\port{z2}{8.2,7.91}{$z^{(2)}$}{1.25cm}
+\node[block] (e3) at (11.2,7.91) {$E^{(3)}$, $s_3=2$};
+\port{z3}{14.3,7.91}{$z^{(3)}$}{1.25cm}
+\foreach \a/\b in {z1/e2,e2/z2,z2/e3,e3/z3}\draw[link] (\a) -- (\b);
+\fignote{16.1,7.91}{5.35cm}{$z^{(\ell)}$ feeds $P^{(\ell)}$ at the same level.}
+
+\panel{0}{4.24}{21.7}{7.07}{ANN \quad MAC-based latent projection}{ann}
+\port{ai}{1.45,5.79}{$z^{(\ell-1)}$}{1.30cm}
+\node[block] (as) at (4.15,5.79) {Select window $w_\ell$\\with stride $s_\ell$};
+\node[block] (an) at (7.49,5.79) {Input projection\\+ normalization};
+\node[block] (a1) at (10.95,5.79) {MAC $W_1^{(\ell)}$\\+ activation};
+\node[block] (a2) at (14.57,5.79) {MAC $W_2^{(\ell)}$\\+ final normalization};
+\port{ao}{19.75,5.79}{$z^{(\ell)}$}{1.42cm}
+\foreach \a/\b in {ai/as,as/an,an/a1,a1/a2,a2/ao}\draw[link] (\a) -- (\b);
+\node[block] (ce) at (4.15,4.65) {Stride counter};
+\node[ram,aspect=.07] (aw) at (12.72,4.65) {Weights / norm. BRAM};
+\draw[ctrl] (ce) -- (as);
+\draw[mem] (aw.north) -- (12.72,5.14) -| (a1.south);
+\draw[mem] (12.72,5.14) -| (a2.south);
+\fill[weight] (12.72,5.14) circle (1pt);
+
+\panel{0}{.87}{21.7}{4.20}{SNN \quad Synaptic projection and readout across $T$ steps}{snn}
+\port{si}{1.45,2.63}{$z^{(\ell-1)}$}{1.30cm}
+\node[block] (ss) at (4.15,2.63) {Select latent\\+ current/spike};
+\node[block] (s1) at (7.49,2.63) {$W_1^{(\ell)}$\\Gate + reduction};
+\forkstage{sn}{10.90}{2.63}{3.43}{Neuron dynamics}{.48/LIF,-.48/LNM}{link}
+\node[block] (s2) at (14.74,2.63) {$W_2^{(\ell)}$\\Weighted accumulation};
+\node[block] (ro) at (17.47,2.63) {Integrate\\across $T$};
+\port{so}{20.25,2.63}{$z^{(\ell)}$}{1.38cm}
+\draw[link] (si) -- (ss);
+\draw[spike] (ss) -- (s1) node[net,midway,above] {spike};
+\draw[link] (s1) -- (sn-in) node[net,midway,above] {$I_\tau$};
+\draw[spike] (sn-out) -- (s2.west) node[net,midway,above] {$S_\tau$};
+\draw[link] (s2) -- (ro);
+\draw[link] (ro) -- (so);
+\node[block] (sf) at (4.15,1.44) {Stride and step FSM $\tau$};
+\node[ram,aspect=.07] (sw) at (7.12,1.40) {Weight BRAM};
+\draw[ctrl] (sf) -- (ss);
+\draw[mem] (sw) -- (s1);
+\fignote{9.27,1.16}{11.85cm}{Both variants use threshold/reset and membrane BRAM. Weight BRAM also feeds $W_2^{(\ell)}$.}
+\fignote{0,.33}{21.55cm}{\textbf{Figure B.2.} With $w_\ell=1$, $E^{(\ell)}$ projects one latent at each position selected by the temporal stride.}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,50 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,9.62}{Action encoders $A^{(1)}$, $A^{(2)}$, and $A^{(3)}$}
+\panel{0}{5.35}{22.35}{9.21}{Action intervals and outputs by level}{state}
+\port{raw}{1.1,7.28}{$a_t$}{1.04cm}
+\node[block] (l1) at (3.49,7.28) {$A^{(1)}$\\Primitive action};
+\port{a1}{6.15,7.28}{$a^{(1)}$}{1.0cm}
+\node[block] (l2) at (8.84,7.28) {$A^{(2)}$\\2 actions from level 1};
+\port{a2}{11.51,7.28}{$a^{(2)}$}{1.0cm}
+\node[block] (l3) at (14.21,7.28) {$A^{(3)}$\\2 actions from level 2};
+\port{a3}{17.01,7.28}{$a^{(3)}$}{1.0cm}
+\foreach \a/\b in {raw/l1,l1/a1,a1/l2,l2/a2,a2/l3,l3/a3}\draw[action] (\a) -- (\b);
+\foreach \l/\x in {1/6.15,2/11.51,3/17.01}{
+  \node[block] (p\l) at (\x,5.98) {$P^{(\l)}$};
+  \node[anchor=east] (z\l) at (\x-.88,5.98) {$z^{(\l)}$};
+  \draw[action] (a\l) -- (p\l);
+  \draw[link] (z\l.east) -- (p\l.west);
+}
+\fignote{18.12,7.65}{3.95cm}{The AGU and FSM enforce causal intervals. Level strides are $(1,2,2)$.}
+
+\panel{0}{.60}{22.35}{5.19}{Action encoder implementation}{ann}
+\testgroup{3.98}{1.13}{18.73}{4.37}{ANN / SNN module assignment}{ann}
+\port{ai}{1.41,2.98}{Action interval}{1.93cm}
+\node[block] (an1) at (6.02,3.64) {ANN\\Scale or aggregate};
+\node[block] (an2) at (10.45,3.64) {Linear / MLP $W_a^{(\ell)}$\\Norm. and activation};
+\node[block] (sn1) at (6.02,2.26) {SNN\\Action to current/spikes};
+\node[block,smalltext] (sn2) at (10.02,2.26) {Aggregate and project\\$W_a^{(\ell)}$};
+\forkstage{neu}{13.89}{2.26}{2.87}{Neuron dynamics}{.47/LIF,-.47/LNM}{link}
+\node[block] (sn3) at (16.99,2.26) {Readout};
+\port{ao}{21.23,2.98}{$a^{(\ell)}$}{1.25cm}
+\coordinate (split) at (4.25,2.98);
+\coordinate (join) at (18.46,2.98);
+\draw[link,-] (ai.east) -- (split);
+\draw[link] (split) |- (an1.west);
+\draw[link] (split) |- (sn1.west);
+\draw[link] (an1) -- (an2);
+\draw[link] (sn1) -- (sn2);
+\draw[link] (sn2.east) -- (neu-in);
+\draw[spike] (neu-out) -- (sn3.west);
+\draw[link,-] (an2.east) -| (join);
+\draw[link,-] (sn3.east) -| (join);
+\draw[link] (join) -- (ao.west);
+\fill[black] (split) circle (1.1pt) (join) circle (1.1pt);
+\fignote{4.05,.87}{14.55cm}{Weight BRAM supplies both paths. The SNN path uses local membrane state and calibrated thresholds.}
+\fignote{0,.19}{22.10cm}{\textbf{Figure B.3.} The selected action encoder produces $a^{(\ell)}$, which conditions the predictor alongside the state latent.}
+\end{tikzpicture}
+\end{document}
+

@@ -1,0 +1,54 @@
+\documentclass[tikz,border=4mm]{standalone}
+\input{review-style.tex}
+\begin{document}
+\begin{tikzpicture}
+\figtitle{0,10.4}{Control, memory, and PE groups}
+\panel{0}{7.33}{23.0}{9.94}{Control and addressing}{control}
+\panel{0}{4.46}{23.0}{7.12}{DDR4 and local memory banks}{weight}
+\panel{0}{1.53}{23.0}{4.25}{}{snn}
+\node[band,text=black] at (2.48,3.97) {PE groups and FIFOs};
+
+\node[block,text width=2.70cm] (axi) at (2.22,8.39) {\textbf{AXI4-Lite}\\Command, status, IRQ};
+\node[block,text width=2.75cm] (fsm) at (7.40,8.39)
+  {\textbf{Main FSM}\\Layer, $T$ steps, CE};
+\node[block,text width=2.75cm] (sched) at (12.08,8.39)
+  {\textbf{H4 scheduler}\\Split-engine / reuse};
+\node[block,text width=2.75cm] (agu) at (17.15,8.39)
+  {\textbf{AGU}\\Latent windows, action intervals};
+\draw[ctrl] (axi) -- (fsm) node[net,midway,above] {Configuration};
+\draw[ctrl] (fsm) -- (sched);
+\draw[ctrl] (sched) -- (agu) node[net,midway,above] {Tile, stride};
+
+\node[ram,aspect=.08] (ddr) at (2.22,5.56)
+  {\shortstack{\textbf{External DDR4}\\Weights and frames}};
+\node[ram,aspect=.07] (w) at (7.40,5.56)
+  {\shortstack{\textbf{Banked BRAM/URAM}\\Weight tiles, ping-pong}};
+\node[ram,aspect=.07] (st) at (12.08,5.56)
+  {\shortstack{\textbf{H5 buffers}\\$z^{(\ell)},a^{(\ell)},S_\tau$}};
+\node[ram,aspect=.07] (u) at (17.15,5.56)
+  {\shortstack{\textbf{Local BRAM / reg.}\\$U_\tau$ for $E,A,P$}};
+\draw[mem] (ddr) -- (w) node[net,midway,above=7pt] {AXI-MM, tile $W$};
+\draw[ctrl] (fsm) -- (w) node[net,pos=.72,right] {Prefetch H5};
+\draw[ctrl] (sched) -- (st) node[net,pos=.72,right] {Schedule};
+\draw[ctrl] (agu) -- (u) node[net,pos=.72,right] {State address};
+
+\port{in}{2.22,2.62}{Input FIFO}{1.65cm}
+\forkstage{p1}{6.70}{2.62}{3.69}{Attention}{.61/ANN,0/SDSA,-.61/Q--K}{link}
+\forkstage{p2}{11.19}{2.62}{3.56}{MLP / projection}{.47/MAC,-.47/Spike gating}{link}
+\forkstage{p3}{15.34}{2.62}{3.56}{Neuron dynamics}{.61/ANN bypass,0/LIF,-.61/LNM}{link}
+\forkstage{p4}{19.28}{2.62}{3.42}{Residual}{.61/{ANN add/norm.},0/Yao-MS,-.61/Multi-LRA}{link}
+\port{out}{21.96,2.62}{$\hat z^{(\ell)}$}{1.05cm}
+\draw[link] (ddr) -- (in) node[net,pos=.84,right] {Input tensors};
+\draw[mem] (w.south) -- (7.40,3.59) node[net,pos=.73,right] {$W_{QKV}$, $W_{\rm MLP}$};
+\draw[link] (st.south) -- (12.08,3.59) node[net,pos=.73,right] {Local data};
+\draw[statewire,<->] (u.south) |- (15.34,3.90) -- (15.34,3.59);
+\foreach \a/\b in {in.east/p1-in,p1-out/p2-in,p2-out/p3-in,p3-out/p4-in,p4-out/out.west}
+  \draw[link] (\a) -- (\b);
+\draw[ctrl] (out.east) -- (23.35,2.62) -- (23.35,9.23) -- (2.22,9.23) -- (axi.north);
+\node[net] at (20.72,8.99) {Done / Fault / IRQ};
+\draw[link] (out.south) -- (21.96,1.16) -- (-.35,1.16) |- (ddr.west);
+\node[net] at (11.50,1.17) {Write prediction to DDR4 / host};
+\fignote{0,.34}{22.9cm}{\textbf{Figure B.7 (B.6 in the original proposal).}
+The selected engines exchange data through FIFOs. Dashed arrows carry control and status. Double lines carry membrane state.}
+\end{tikzpicture}
+\end{document}
