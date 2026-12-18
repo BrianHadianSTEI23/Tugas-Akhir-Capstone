@@ -1,5 +1,6 @@
 \documentclass[12pt,a4paper]{report}
 \usepackage{itb_capstone}
+\usepackage{pdfpages}
 \usepackage[backend=biber,style=apa]{biblatex}
 \addbibresource{references.bib}
 
@@ -115,80 +116,9 @@
 
 % ===========================================================================
 % LEMBAR IDENTITAS TUGAS AKHIR CAPSTONE
+% Salinan utuh halaman 3 proposal utama lama yang ditandatangani Pembimbing II dan III.
 % ===========================================================================
-\clearpage
-% Posisi dan skala mengikuti lembar identitas pada PDF bertanda tangan.
-\AddToHookNext{shipout/foreground}{%
-  \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=north west,inner sep=0pt] at ([xshift=338bp,yshift=-574bp]current page.north west)
-      {\includegraphics[width=124bp,height=57bp]{assets/approval_signatures/identity_supervisor_ii.png}};
-    \node[anchor=north west,inner sep=0pt] at ([xshift=256bp,yshift=-689bp]current page.north west)
-      {\includegraphics[width=84bp,height=61bp]{assets/approval_signatures/identity_supervisor_iii.png}};
-  \end{tikzpicture}%
-}
-\phantomsection
-\addcontentsline{toc}{chapter}{LEMBAR IDENTITAS}
-{\singlespacing
-\begin{center}
-  {\fontsize{14pt}{19pt}\selectfont\bfseries
-    LEMBAR IDENTITAS\\[0.25cm]
-    TUGAS AKHIR CAPSTONE\par}
-\end{center}
-
-\vspace{0.6cm}
-\noindent
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}@{\hspace{0.15cm}}c@{\hspace{0.20cm}}X@{}}
-  \textbf{Judul Proyek TA} & : & Pengembangan Sistem Navigasi Visual Otonom Berbasis H-JEPA dengan Akselerasi Perangkat Keras \textit{Neuromorphic-Inspired} pada Kendaraan Otonom Berskala Kecil \\[0.25cm]
-  \textbf{Project Owner} & : & Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc. dan Anggera Bayuwindra, S.T., M.T., Ph.D. \\
-\end{tabularx}
-
-\vspace{0.5cm}
-\noindent\textbf{Anggota Tim dan Pembagian Peran:}
-
-\vspace{0.25cm}
-{\small
-\renewcommand{\arraystretch}{1.28}
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabularx}{\textwidth}{ccL{3.2cm}>{\raggedright\arraybackslash}X}
-\toprule
-  \textbf{No.} & \textbf{NIM} & \multicolumn{1}{c}{\textbf{Nama}} & \multicolumn{1}{c}{\textbf{Peran}} \\
-\midrule
-  1 & 13523048 & Brian Albar Hadian & Perancangan dan evaluasi alokasi arsitektur hibrida ANN-SNN pada sembilan modul H-JEPA tiga tingkat, perancangan arsitektur digital FPGA (\textit{datapath}, \textit{dataflow}, \textit{pipeline}, memori, dan manajemen aktivitas \textit{spike-aware}), serta sintesis, integrasi PS-PL, dan karakterisasi kinerja pada AMD Kria KR260. \\
-  2 & 13523093 & Karol Yangqian Poetracahya & Perancangan, pelatihan \textit{offline}, optimasi perangkat \textit{edge} (Jetson Orin Nano 8 GB), dan validasi kalang tertutup sistem \textit{long-horizon visual navigation planning} tanpa peta berbasis H-JEPA tiga tingkat dan \textit{persistence-gated residual reuse} pada \textit{digital twin} MuJoCo serta platform uji Hiwonder JetAuto. \\
-\bottomrule
-\end{tabularx}
-}
-
-\vspace{0.9cm}
-\begin{center}
-  Bandung, 18 Desember 2026\\
-  Mengetahui,\par
-  \vspace{0.6cm}
-  \begin{minipage}[t]{0.47\textwidth}
-    \centering
-    Pembimbing I,\par
-    \vspace{1.6cm}
-    \underline{Ir. Robithoh Annur, S.T., M.Eng., Ph.D.}\\
-    NIP. 122110015
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.47\textwidth}
-    \centering
-    Pembimbing II,\par
-    \vspace{1.6cm}
-    \underline{Dr.Eng. Ir. Infall Syafalni, S.T., M.Sc.}\\
-    NIP. 198707072019031028
-  \end{minipage}
-
-  \vspace{0.8cm}
-  \begin{minipage}[t]{0.55\textwidth}
-    \centering
-    Pembimbing III,\par
-    \vspace{1.6cm}
-    \underline{Anggera Bayuwindra, S.T., M.T., Ph.D.}\\
-    NIP. 122110014
-  \end{minipage}
-\end{center}
-}
+\includepdf[pages=1,fitpaper=true,pagecommand={\thispagestyle{empty}\phantomsection\addcontentsline{toc}{chapter}{LEMBAR IDENTITAS}}]{assets/signed_identity_page.pdf}
 
 % ===========================================================================
 % DAFTAR ISI, DAFTAR LAMPIRAN, DAFTAR GAMBAR, DAFTAR TABEL, SINGKATAN, ISTILAH
@@ -331,9 +261,12 @@ WNS & \textit{Worst Negative Slack} \\
 % ISI PROPOSAL (MODULAR PER BAB)
 % ===========================================================================
 \clearpage
-\clearpage
-\chapter*{DAFTAR SIMBOL}
+\phantomsection
 \addcontentsline{toc}{chapter}{DAFTAR SIMBOL}
+\begin{center}
+  {\fontsize{14pt}{18pt}\selectfont\bfseries DAFTAR SIMBOL\par}
+\end{center}
+\vspace{4pt}
 {\small\singlespacing
 \setlength{\tabcolsep}{6pt}
 \begin{xltabular}{\textwidth}{L{4.3cm} >{\raggedright\arraybackslash}X}

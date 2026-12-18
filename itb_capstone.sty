@@ -78,6 +78,11 @@
 \titlespacing*{\subsection}{0pt}{8pt}{3pt}
 
 % Center frontmatter titles
+% Align the upper edge of ToC/LoF/LoT headings with manually set frontmatter.
+\setlength{\cftbeforetoctitleskip}{-14pt}
+\setlength{\cftbeforeloftitleskip}{-18pt}
+\setlength{\cftbeforelottitleskip}{-18pt}
+\setlength{\cftaftertoctitleskip}{32pt}
 \renewcommand{\cfttoctitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
 \renewcommand{\cftaftertoctitle}{\hfill\mbox{}}
 \renewcommand{\cftloftitlefont}{\hfill\fontsize{14pt}{18pt}\selectfont\bfseries}
