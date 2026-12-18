@@ -117,6 +117,15 @@
 % LEMBAR IDENTITAS TUGAS AKHIR CAPSTONE
 % ===========================================================================
 \clearpage
+% Posisi dan skala mengikuti lembar identitas pada PDF bertanda tangan.
+\AddToHookNext{shipout/foreground}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at ([xshift=338bp,yshift=-574bp]current page.north west)
+      {\includegraphics[width=124bp,height=57bp]{assets/approval_signatures/identity_supervisor_ii.png}};
+    \node[anchor=north west,inner sep=0pt] at ([xshift=256bp,yshift=-689bp]current page.north west)
+      {\includegraphics[width=84bp,height=61bp]{assets/approval_signatures/identity_supervisor_iii.png}};
+  \end{tikzpicture}%
+}
 \phantomsection
 \addcontentsline{toc}{chapter}{LEMBAR IDENTITAS}
 {\singlespacing
