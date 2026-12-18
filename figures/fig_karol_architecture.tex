@@ -1,0 +1,102 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  blk/.style={
+    draw=black, fill=white, rounded corners=2pt, line width=0.75pt,
+    align=center, inner xsep=4pt, inner ysep=5.5pt, minimum height=1.20cm,
+    font=\footnotesize\sffamily,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+  },
+  blkbot/.style={
+    blk, minimum height=1.36cm
+  },
+  extblk/.style={
+    draw=black, fill=black!5, rounded corners=2pt, line width=0.65pt, densely dotted,
+    align=center, inner xsep=4pt, inner ysep=3.5pt, font=\scriptsize\sffamily,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+  },
+  idtag/.style={
+    draw=black, fill=black, text=white, font=\scriptsize\sffamily\bfseries,
+    inner xsep=3pt, inner ysep=1pt, rounded corners=1pt
+  },
+  arr/.style={-{Latex[length=2.1mm,width=1.4mm]}, line width=0.78pt, draw=black},
+  darr/.style={-{Latex[length=2.1mm,width=1.4mm]}, line width=0.70pt, dashed, draw=black}
+]
+  % Baris atas: Pengumpulan Data & Pelatihan Offline
+  \node[blk, text width=3.30cm] (b1) {Korpus Data FPV\\(20 Tata Letak DR \& Fisik)};
+  \node[blk, right=1.60cm of b1, text width=3.05cm] (b2) {Pelatihan H-JEPA\\($\mathsf{L}=3$, ViT-Tiny/16)};
+  \node[blk, right=2.30cm of b2, text width=3.05cm] (b3) {Ekspor \textit{Checkpoint}\\FP16 \textit{Edge}};
+
+  % Baris bawah: Eksekusi Real-Time (Orin Nano: B4-B6; STM32 terpisah: B7)
+  \node[blkbot, below=3.55cm of b1.south west, anchor=north west, text width=2.45cm] (b4) {Akuisisi RGB\\FPV \& $o_g$\\(5 Hz)};
+  \node[blkbot, right=1.35cm of b4, text width=2.95cm] (b5) {Perencana H-JEPA\\\& \textit{Residual Gate}\\(5 Hz)};
+  \node[blkbot, right=1.35cm of b5, text width=2.70cm] (b6) {Lapisan Pengaman\\RPLiDAR A1\\(10 Hz)};
+  \node[blkbot, right=2.45cm of b6, text width=2.55cm] (b7) {Pengendali Motor\\Internal STM32\\(\textit{Black-Box})};
+
+  % Sensor eksternal terisolasi dengan jarak lega di atas bingkai Orin
+  \node[extblk, above=1.05cm of b6, text width=2.85cm] (lidar) {\textbf{RPLiDAR A1 (Terisolasi)}\\(\texttt{/scan}, 10 Hz)};
+  \node[extblk, above=1.05cm of b4, text width=2.75cm] (imu) {\textbf{IMU 6-Sumbu (Diagnostik)}\\(Log $\omega_z$ Evaluasi E6)};
+
+  % Kode ID pada sudut kiri atas tiap blok
+  \node[idtag, anchor=west] at ([xshift=4pt]b1.north west) {B1};
+  \node[idtag, anchor=west] at ([xshift=4pt]b2.north west) {B2};
+  \node[idtag, anchor=west] at ([xshift=4pt]b3.north west) {B3};
+  \node[idtag, anchor=west] at ([xshift=4pt]b4.north west) {B4};
+  \node[idtag, anchor=west] at ([xshift=4pt]b5.north west) {B5};
+  \node[idtag, anchor=west] at ([xshift=4pt]b6.north west) {B6};
+  \node[idtag, anchor=west] at ([xshift=4pt]b7.north west) {B7};
+
+  % Panah aliran utama
+  \draw[arr] (b1) -- node[above, font=\scriptsize]{HDF5} (b2);
+  \draw[arr] (b2) -- node[above, font=\scriptsize]{Validasi (E1--E2)} (b3);
+  \draw[arr] (b4) -- node[above, font=\scriptsize]{RGB $o_t$} node[below, font=\scriptsize]{dan $o_g$} (b5);
+  \draw[arr] (b5) -- node[above, font=\scriptsize]{\texttt{/cmd\_vel}} node[below, font=\scriptsize]{$(v_x,\omega_z)$} (b6);
+  \draw[arr] (b6) -- node[above, font=\scriptsize]{4$\times$\texttt{float32}} node[below, font=\scriptsize]{RPS ($v_y=0$)} (b7);
+  \draw[arr] (lidar.south) -- (b6.north);
+  \draw[darr] (imu.east) -| ([xshift=0.35cm]b5.north);
+
+  % Umpan balik kalang tertutup
+  \coordinate (fb_mid) at ($(b7.south)+(0,-0.60)$);
+  \draw[darr] (b7.south) -- (fb_mid) -| (b4.south);
+  \node[font=\scriptsize, fill=white, inner xsep=4pt, inner ysep=1.2pt] at ($(b4.south |- fb_mid)!0.5!(b7.south |- fb_mid)$) {Gerak Sasis JetAuto (2-DOF \textit{Unicycle}) dan Lingkungan Koridor $\rightarrow$ Observasi RGB Baru (5 Hz, asinkron)};
+
+  % Penyangga bingkai
+  \coordinate (colab_top) at ([yshift=0.40cm]b2.north);
+  \coordinate (colab_bot) at ([yshift=-0.16cm]b2.south);
+  \coordinate (off_top)   at ([yshift=0.78cm]b1.north);
+  \coordinate (off_bot)   at ([yshift=-0.28cm]b1.south);
+  \coordinate (orin_top)  at ([yshift=0.46cm]b4.north);
+  \coordinate (orin_bot)  at ([yshift=-0.20cm]b4.south);
+  \coordinate (stm_top)   at ([yshift=0.46cm]b7.north);
+  \coordinate (stm_bot)   at ([yshift=-0.20cm]b7.south);
+
+  \begin{scope}[on background layer]
+    \node[draw=black, dotted, line width=0.65pt, rounded corners=2.5pt, inner xsep=6pt, inner ysep=3pt, fit=(b2)(b3)(colab_top)(colab_bot)] (colabbg) {};
+    \node[anchor=west, font=\scriptsize\bfseries, fill=white, inner xsep=3pt, inner ysep=0.5pt] at ([xshift=5pt]colabbg.north west) {Google Colab A100};
+
+    \node[draw=black, dashed, line width=0.70pt, rounded corners=3pt, inner xsep=8pt, inner ysep=3.5pt, fit=(b1)(colabbg)(off_top)(off_bot)] (offbg) {};
+    \node[anchor=west, font=\scriptsize\bfseries, fill=white, inner xsep=4pt, inner ysep=1pt] at ([xshift=5pt]offbg.north west) {Domain Pengumpulan Data dan Pelatihan \textit{Offline}};
+
+    \node[draw=black, solid, line width=0.70pt, rounded corners=3pt, inner xsep=5pt, inner ysep=3.5pt, fit=(b4)(b5)(b6)(orin_top)(orin_bot)] (onbg) {};
+    \node[anchor=west, font=\scriptsize\bfseries, fill=white, inner xsep=3pt, inner ysep=1pt] at ([xshift=4pt]onbg.north west) {Domain Eksekusi \textit{Real-Time} (Orin Nano 8 GB)};
+
+    \node[draw=black, solid, line width=0.70pt, rounded corners=3pt, inner xsep=5pt, inner ysep=3.5pt, fit=(b7)(stm_top)(stm_bot)] (stmbg) {};
+    \node[anchor=west, font=\scriptsize\bfseries, fill=white, inner xsep=3pt, inner ysep=1pt] at ([xshift=4pt]stmbg.north west) {STM32 (Terpisah)};
+  \end{scope}
+
+  % Panah transfer checkpoint B3 -> B5 melewati koridor lega jauh di atas RPLiDAR
+  \coordinate (corridor_y) at ($(offbg.south)+(0,-0.44)$);
+  \coordinate (b5_in) at ([xshift=1.00cm]b5.north);
+  \draw[arr] (b3.south) -- (b3.south |- corridor_y) -- node[pos=0.48, fill=white, font=\scriptsize, inner xsep=3pt, inner ysep=0.5pt]{\textit{Checkpoint} FP16 (Kompilasi Lokal Orin)} (b5_in |- corridor_y) -- (b5_in);
+\end{tikzpicture}
+\end{document}

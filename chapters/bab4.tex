@@ -10,28 +10,26 @@
 
 Jadwal Capstone menyelaraskan validasi fisik Subsistem A pada Februari 2027 dan karakterisasi KR260 Subsistem B pada Mei 2027. Tabel~\ref{tab:jadwal-capstone} merinci paket kerja. Gambar~\ref{fig:capstone-gantt} menunjukkan jadwal keduanya.
 
-
-
 \begin{table}[H]
 \centering
 \singlespacing\scriptsize
 \renewcommand{\arraystretch}{1.10}
 \setlength{\tabcolsep}{3.2pt}
-\caption{Uraian paket pekerjaan bersama, penanggung jawab, dan keluaran yang diharapkan (C1--C10)}
+\caption{Uraian paket pekerjaan bersama, penanggung jawab, dan keluaran yang diharapkan (C1--C10).}
 \label{tab:jadwal-capstone}
 \begin{tabular}{L{2.55cm}C{1.45cm}L{4.85cm}L{4.35cm}}
 \toprule
 \textbf{Aktivitas Utama} & \textbf{PIC \& Periode} & \textbf{Deskripsi Singkat} & \textbf{Keluaran yang Diharapkan} \\
 \midrule
 C1. Topik, Literatur, \& Proposal Bersama & Bersama (Sep 26--Jan 27) & Telaah literatur, perumusan masalah bersama, penyusunan proposal utama serta individu, dan Seminar Proposal. & Dokumen Proposal Capstone Utama dan dua Proposal Individu disetujui pembimbing. \\
-C2. Uji Awal, JetAuto, \& \textit{Twin} MuJoCo & 13523093 (Okt 26--Jan 27) & Uji pendahuluan Conv-VAE dan replikasi H-JEPA, konfigurasi ROS 2 JetAuto, pengaman LiDAR 10 Hz, dan \textit{digital twin} MuJoCo 500 Hz. & Infrastruktur fisik JetAuto tervalidasi dan \textit{digital twin} 20 koridor acak DR serta koridor P \textit{held-out}. \\
-C3. Korpus FPV, Latih H-JEPA, \& E1--E2 & 13523093 (Jan 27) & Perekaman 50.000--200.000 transisi FPV dengan pengendalian \textit{confounding}, pelatihan H-JEPA+IDM ($L=3$) dan pembanding di Colab A100, serta uji E1--E2. & \textit{Checkpoint} acuan ANN H-JEPA ($L=3$) yang memenuhi target E1 siap diserahkan ke jalur B. \\
-C4. Optimasi Orin Nano \& Uji Fisik E3--E6 & 13523093 (Feb 27) & Ablasi \textit{solver} 4-D di Jetson Orin Nano (E5), evaluasi simulasi 50 episode, serta uji koridor fisik 10--15 episode (E3--E6) termasuk beban 1 kg. & Laporan validasi kalang tertutup ($\le 180$ ms, $\le 4{,}5$ GB RAM, SR/SPL unggul $\ge 15$ poin pada simulasi dan lebih baik secara konsisten pada uji fisik). \\
-C5. Protokol, \textit{Baseline}, \& Primitif SNN & 13523048 (Jan--Feb 27) & \textit{Baseline} ANN reprodusibel pada 14 Jan; neuron LIF/LNM, \textit{encoder} SNN, dan kalibrasi fungsional pada 11 Feb. & Protokol Tahap I, modul primitif, dan jalur \textit{encoder} SNN terverifikasi. \\
-C6. \textit{Spiking Transformer} \& Eksplorasi Tahap I & 13523048 (Feb--Mar 27) & Implementasi SDSA, Q--K, MLP Yao, Yao-MS/Multi-LRA, penyaringan $2^9=512$ alokasi, pengodean, serta KD hingga 18 Mar. & Hasil komparatif dan \textit{shortlist} kandidat hibrida ANN--SNN. \\
-C7. Pembekuan Tahap I \& Profil \textit{Hardware} & 13523048 (Mar--Apr 27) & Penetapan satu arsitektur hibrida final (25 Mar 2027) serta karakterisasi operator, tensor, kebutuhan memori, dan sparsitas \textit{spike}. & Satu model hibrida yang bobotnya dibekukan beserta spesifikasi beban kerja sebagai dasar rancangan FPGA. \\
-C8. Perancangan FPGA H1--H6 \& Integrasi KR260 & 13523048 (Apr 27) & Eksplorasi $2^6=64$ konfigurasi, seleksi Pareto, dan verifikasi \textit{datapath}/FSM hingga pembekuan 15 Apr; integrasi PS--PL pada 29 Apr. & \textit{Bitstream} KR260 memenuhi batas XCK26 ($\mathrm{WNS}\ge 0$) dan uji numerik. \\
-C9. Karakterisasi KR260 \& Evaluasi Terpadu & Bersama (Mei 27) & Pengukuran KR260 pada 6 Mei: sumber daya, $L_{99}$, daya, dan $E_{\mathrm{inf}}$ (PL vs PS--PL+DMA); evaluasi sistem hingga 13 Mei. & Komparasi kualitas navigasi dan efisiensi selesai; paket tesis Brian disiapkan hingga 28 Mei. \\
+C2. Uji Awal, JetAuto, \& \textit{Twin} MuJoCo & 13523093 (Okt 26--Jan 27) & Uji pendahuluan Conv-VAE dan replikasi H-JEPA, konfigurasi ROS 2 JetAuto, pengaman LiDAR 10 Hz, dan \textit{digital twin} MuJoCo 500 Hz. & Infrastruktur fisik JetAuto tervalidasi dan \textit{digital twin} 20 koridor acak (\textit{domain randomization}) serta koridor P \textit{held-out}. \\
+C3. Korpus FPV, Latih H-JEPA, \& E1--E2 & 13523093 (Jan 27) & Perekaman 50.000--200.000 transisi FPV dengan pengendalian faktor perancu (\textit{confounding}), pelatihan H-JEPA+IDM ($L=3$) dan pembanding di Colab A100, serta uji E1--E2. & \textit{Checkpoint} acuan ANN H-JEPA ($L=3$) yang memenuhi target E1 siap diserahkan ke jalur B. \\
+C4. Optimasi Orin Nano \& Uji Fisik E3--E6 & 13523093 (Feb 27) & Ablasi \textit{solver} di Jetson Orin Nano (E5), evaluasi simulasi 50 episode, serta uji koridor fisik 10--15 episode (E3--E6) termasuk beban 1 kg. & Laporan validasi kalang tertutup ($\le 180$ ms, $\le 4{,}5$ GB RAM, SR/SPL unggul $\ge 15$ poin persentase pada simulasi dan unggul secara konsisten pada uji fisik). \\
+C5. Protokol, \textit{Baseline}, \& Primitif SNN & 13523048 (Jan--Feb 27) & Reproduksi \textit{baseline} ANN pada 14 Jan yang dilanjutkan neuron LIF/LNM, \textit{encoder} SNN, dan kalibrasi fungsional pada 11 Feb. & Protokol Tahap I, modul primitif, dan jalur \textit{encoder} SNN terverifikasi. \\
+C6. \textit{Spiking Transformer} \& Eksplorasi Tahap I & 13523048 (Feb--Mar 27) & Implementasi SDSA, Q--K, \textit{spike-driven MLP} Yao, Yao-MS/Multi-LRA, penyaringan $2^9=512$ alokasi, \textit{spike encoding}, serta KD hingga 18 Mar. & Hasil komparatif dan \textit{shortlist} kandidat hibrida ANN--SNN. \\
+C7. Pembekuan Tahap I \& Profil \textit{Hardware} & 13523048 (Mar--Apr 27) & Penetapan satu arsitektur hibrida final (25 Mar 2027) serta karakterisasi operator, tensor, kebutuhan memori, dan sparsitas \textit{spike}. & Satu model hibrida yang dibekukan bobotnya beserta spesifikasi beban kerja sebagai dasar rancangan FPGA. \\
+C8. Perancangan FPGA H1--H6 \& Integrasi KR260 & 13523048 (Apr 27) & Eksplorasi $2^6=64$ konfigurasi, seleksi Pareto, dan verifikasi \textit{datapath}/FSM hingga pembekuan 15 Apr yang diikuti integrasi PS--PL pada 29 Apr. & \textit{Bitstream} KR260 memenuhi batas XCK26 ($\mathrm{WNS}\ge 0$) dan uji numerik. \\
+C9. Karakterisasi KR260 \& Evaluasi Terpadu & Bersama (Mei 27) & Pengukuran KR260 pada 6 Mei mencakup sumber daya, $L_{99}$, daya, dan $E_{\mathrm{inf}}$ (PL dibandingkan PS--PL+DMA), lalu evaluasi sistem hingga 13 Mei. & Komparasi kualitas navigasi dan efisiensi selesai serta paket buku TA individu disiapkan hingga 28 Mei. \\
 C10. Buku TA, Sidang, \& Revisi Akhir & Bersama (Feb--Jun 27) & Penulisan buku Laporan TA secara paralel, audit reprodusibilitas artefak, persiapan demonstrasi, Sidang TA, dan revisi akhir. & Buku TA terkompilasi bersih, artefak reprodusibel, dan kelulusan Sidang Tugas Akhir. \\
 \bottomrule
 \end{tabular}
@@ -40,7 +38,7 @@ C10. Buku TA, Sidang, \& Revisi Akhir & Bersama (Feb--Jun 27) & Penulisan buku L
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth,height=6.8cm,keepaspectratio]{figures/rendered/fig_capstone_gantt.pdf}
-  \caption{\textit{Gantt chart} jadwal pelaksanaan bersama Tugas Akhir Capstone (September 2026 hingga Juni 2027)}
+  \caption{\textit{Gantt chart} jadwal pelaksanaan bersama Tugas Akhir Capstone (September 2026 hingga Juni 2027).}
   \label{fig:capstone-gantt}
 \end{figure}
 
@@ -54,17 +52,17 @@ Tabel~\ref{tab:risiko-capstone} merangkum risiko pelaksanaan dan mitigasinya.
 \singlespacing\scriptsize
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{3.5pt}
-\caption{Lima risiko tertinggi pelaksanaan proyek Capstone beserta rencana mitigasi}
+\caption{Lima risiko tertinggi pelaksanaan proyek Capstone beserta rencana mitigasi.}
 \label{tab:risiko-capstone}
 \begin{tabular}{C{0.75cm}L{2.75cm}L{4.55cm}L{5.20cm}}
 \toprule
 \textbf{Kode} & \textbf{Risiko Utama} & \textbf{Akar Masalah \& Dampak} & \textbf{Rencana Mitigasi Konkret} \\
 \midrule
-\textbf{R1} & Penurunan Kinerja pada Citra FPV Lapangan & Tampilan antarlokasi yang mirip dan perubahan pencahayaan dapat mengurangi keterbacaan posisi dan arah gerak. & Variasikan kondisi visual MuJoCo, kendalikan perancu pengambilan data, dan periksa E1--E2 melalui ablasi IDM sebelum uji fisik. \\
-\textbf{R2} & Batas Latensi dan RAM Orin Nano & Inferensi dan optimasi aksi perlu memenuhi anggaran 180 ms dan 4,5 GB. & Ukur AdamW dengan CUDA Graphs serta CEM dan MPPI dengan TensorRT. Evaluasi $L=2$ bila target gagal. \\
-\textbf{R3} & Galat Konversi ANN--SNN & Kuantisasi dan pembacaan keluaran kontinu dapat menaikkan galat di atas $\epsilon_{\max}$ atau menurunkan keberhasilan di bawah $S_{\min}$. & Seleksi alokasi modul; kalibrasi ambang dan skala; bandingkan LIF, LNM, serta distilasi dari model ANN. \\
-\textbf{R4} & Sumber Daya dan \textit{Timing} KR260 & Penyimpanan keadaan dan grup PE dapat melampaui kapasitas PL atau gagal memenuhi periode \textit{clock} ($\mathrm{WNS}<0$). & Saring kandidat melalui estimasi HLS; sesuaikan presisi, PE, dan FIFO; tempatkan bobot besar di DDR4. \\
-\textbf{R5} & Serah Terima Model dan Uji Fisik JetAuto & Keterlambatan \textit{checkpoint} menghambat seleksi SNN; kondisi baterai dapat mengubah respons kendaraan. & Uji primitif dengan antarmuka model terlebih dahulu. Gunakan prosedur baterai dan penghenti darurat pada uji fisik. \\
+\textbf{R1} & Penurunan Kinerja pada Citra FPV Lapangan & Tampilan antarlokasi yang mirip dan perubahan pencahayaan dapat menurunkan akurasi estimasi dan pembedaan posisi serta arah gerak. & Variasikan kondisi visual MuJoCo, kendalikan faktor perancu pengambilan data, dan periksa E1--E2 melalui ablasi IDM sebelum uji fisik. \\
+\textbf{R2} & Batas Latensi dan RAM Orin Nano & Inferensi dan optimasi aksi perlu memenuhi batas latensi 180 ms dan RAM 4,5 GB. & Ukur AdamW dengan CUDA Graphs serta CEM dan MPPI dengan TensorRT. Evaluasi $L=2$ bila target gagal. \\
+\textbf{R3} & Galat Konversi ANN--SNN & Kuantisasi dan pembacaan keluaran kontinu dapat menaikkan galat di atas $\epsilon_{\max}$ atau menurunkan keberhasilan di bawah $S_{\min}$. & Seleksi alokasi modul, kalibrasi ambang dan skala, serta perbandingan LIF, LNM, dan distilasi dari model ANN. \\
+\textbf{R4} & Sumber Daya dan \textit{Timing} KR260 & Penyimpanan keadaan dan kelompok PE dapat melampaui kapasitas PL atau gagal memenuhi target periode \textit{clock} ($\mathrm{WNS}<0$). & Penyaringan kandidat melalui estimasi HLS, penyesuaian presisi, PE, dan FIFO, serta penempatan bobot berukuran besar pada DDR4. \\
+\textbf{R5} & Serah Terima Model dan Uji Fisik JetAuto & Keterlambatan \textit{checkpoint} menghambat seleksi SNN dan kondisi baterai dapat mengubah respons kendaraan. & Uji primitif dengan antarmuka model terlebih dahulu. Gunakan prosedur baterai dan penghenti darurat pada uji fisik. \\
 \bottomrule
 \end{tabular}
 \end{table}

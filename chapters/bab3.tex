@@ -4,35 +4,35 @@
 \section{Analisis Domain}
 \label{sec:analisis-domain}
 
-Pada kondisi eksisting, Subsistem A belum memiliki bukti bahwa hasil H-JEPA pada Visual AntMaze berlaku untuk kamera FPV bergerak, koridor baru, perubahan tampilan dan dinamika, serta anggaran komputasi \textit{edge} \parencite{zhang2026hjepa}. Subsistem B juga belum memiliki bukti bahwa mekanisme SNN yang diuji pada klasifikasi mempertahankan prediksi laten kontinu multi-langkah. Kapasitas memori \textit{on-chip} dan transfer DDR4 KR260 membatasi pemetaan model hibrida \parencite{gao2025spiketa}.
+Pada kondisi saat ini, Subsistem A belum memiliki bukti bahwa hasil H-JEPA pada Visual AntMaze berlaku untuk kamera FPV bergerak, koridor baru, perubahan tampilan dan dinamika, serta batas sumber daya komputasi perangkat \textit{edge} \parencite{zhang2026hjepa}. Subsistem B juga belum memiliki bukti bahwa mekanisme SNN yang diuji pada klasifikasi mempertahankan prediksi laten kontinu multilangkah. Kapasitas memori \textit{on-chip} dan transfer DDR4 KR260 membatasi pemetaan model hibrida \parencite{gao2025spiketa}.
 
-Kondisi sasaran ialah navigasi kalang tertutup berbasis citra tujuan pada Hiwonder JetAuto dengan antarmuka prediksi laten yang tetap berlaku sesudah transformasi ANN--SNN. Kamera FPV menjadi masukan visual perencana; RPLiDAR A1 hanya menjadi penghenti darurat dan sumber pose acuan \textit{offline}. Kualitas navigasi, prediksi, latensi, dan biaya perangkat keras perlu dinilai pada skenario yang sepadan.
+Kondisi sasaran ialah navigasi kalang tertutup berbasis citra tujuan pada Hiwonder JetAuto dengan antarmuka prediksi laten yang tetap kompatibel sesudah transformasi ANN--SNN. Kamera FPV menjadi masukan visual perencana, sedangkan RPLiDAR A1 hanya menjadi penghenti darurat dan sumber data estimasi pose acuan \textit{offline}. Kualitas navigasi, prediksi, latensi, dan beban sumber daya perangkat keras perlu dinilai pada skenario yang sepadan.
 
 Untuk mencapai kondisi tersebut, Subsistem A perlu melatih dan membandingkan model serta perencana pada simulasi dan robot fisik. Subsistem B perlu menyaring alokasi hibrida, memverifikasi kesetaraan numerik, lalu mengukur implementasi KR260 pada inti PL dan sistem PS--PL terintegrasi.
 
 \section{Analisis Kebutuhan}
 \label{sec:analisis-kebutuhan}
 
-Subsistem A menguji kualitas representasi, navigasi kalang tertutup, dan ketahanan terhadap beban asimetris. Untuk uji E1, $\rho_S^{(\ell)}$ adalah \textit{Spearman rank correlation} antara jarak Euclidean laten menuju tujuan dan jarak geodesik yang masih perlu ditempuh. Targetnya $\rho_S^{(3)}\ge 0{,}70$ dan $\rho_S^{(3)}>\rho_S^{(1)}$ dalam model tiga tingkat yang sama.
+Subsistem A menguji kualitas representasi, navigasi kalang tertutup, dan ketahanan terhadap beban asimetris. Untuk uji E1, $\rho_S^{(\ell)}$ adalah \textit{Spearman rank correlation} antara jarak Euclidean laten menuju tujuan dan sisa jarak geodesik yang masih perlu ditempuh. Targetnya $\rho_S^{(3)}\ge 0{,}70$ dan $\rho_S^{(3)}>\rho_S^{(1)}$ dalam model tiga tingkat yang sama.
 
-Subsistem B mempertahankan antarmuka prediksi model acuan saat mengganti modul terpilih dengan SNN. Kandidat harus melewati uji prediksi dan navigasi sebelum dipetakan ke KR260. Evaluasi perangkat keras memisahkan pengukuran inti PL dan jalur PS--PL+DMA utuh. Tabel~\ref{tab:lamp-spec} dan Tabel~\ref{tab:lamp-uji} memuat spesifikasi dan pengujian integrasi.
+Subsistem B mempertahankan antarmuka prediksi model acuan saat mengganti modul terpilih dengan SNN. Kandidat harus melewati uji prediksi dan navigasi sebelum dipetakan ke KR260. Evaluasi perangkat keras memisahkan pengukuran inti PL dan jalur PS--PL+DMA terintegrasi. Tabel~\ref{tab:lamp-spec} dan Tabel~\ref{tab:lamp-uji} memuat spesifikasi dan pengujian integrasi.
 
 \section{Gambaran Umum Solusi}
 \label{sec:gambaran-umum-solusi}
 
-Alternatif Subsistem A mencakup kebijakan aksi langsung, model dunia datar, dan H-JEPA ($L=2$ atau $L=3$), dengan masukan visual setara. ViT-Tiny/16 \textit{pretrained} dibandingkan dengan \textit{from-scratch}, termasuk ablasi IDM; perencana AdamW, CEM, dan MPPI diuji terhadap latensi dan navigasi. Koreksi dinamika dibandingkan tanpa koreksi, dengan \textit{residual reuse}, serta dengan \textit{persistence gate}. Subsistem B menyaring $2^9=512$ alokasi ANN--SNN, kemudian menguji delapan kombinasi internal SNN dan distilasi pada \textit{shortlist}. Dari $2^6=64$ konfigurasi FPGA H1--H6, kandidat dipilih melalui \textit{Pareto front} latensi, energi, dan sumber daya setelah verifikasi \textit{datapath}/FSM serta \textit{timing closure} $\mathrm{WNS}\ge 0$.
+Alternatif Subsistem A mencakup \textit{action policy} langsung, \textit{flat world model}, dan H-JEPA ($L=2$ atau $L=3$) dengan masukan visual setara. ViT-Tiny/16 \textit{pretrained} dibandingkan dengan \textit{from-scratch}, termasuk ablasi IDM, sedangkan perencana AdamW, CEM, dan MPPI diuji latensi dan kinerja navigasinya. Metode koreksi dinamika membandingkan varian tanpa koreksi, dengan \textit{residual reuse}, serta dengan \textit{persistence gate}. Subsistem B menyaring $2^9=512$ alokasi ANN--SNN, kemudian menguji delapan kombinasi internal SNN dan distilasi pada \textit{shortlist}. Dari $2^6=64$ konfigurasi FPGA H1--H6, kandidat dipilih melalui \textit{Pareto front} latensi, energi, dan sumber daya setelah verifikasi \textit{datapath}/FSM serta \textit{timing closure} $\mathrm{WNS}\ge 0$.
 
-Rancangan utama yang dievaluasi menggunakan H-JEPA pada \textit{digital twin} MuJoCo dan perencanaan NMPC pada Orin Nano. Subsistem B memakai \textit{checkpoint} ANN sebagai acuan bagi penggantian modul dengan komputasi SNN. Rancangan PL mengadaptasi buffer lokal dan pengolahan aliran data SpikeTA untuk beban inferensi H-JEPA \parencite{gao2025spiketa}.
+Rancangan utama yang dievaluasi menggunakan H-JEPA pada \textit{digital twin} MuJoCo dan perencanaan NMPC pada Orin Nano. Subsistem B memakai \textit{checkpoint} ANN sebagai acuan bagi penggantian modul dengan komputasi SNN. Rancangan PL mengadaptasi \textit{buffer} lokal dan pemrosesan \textit{dataflow} SpikeTA untuk beban inferensi H-JEPA \parencite{gao2025spiketa}.
 
-\clearpage
+{\setlength{\intextsep}{4pt}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth,height=18.7cm,keepaspectratio]{figures/rendered/fig_capstone_architecture.pdf}
+  \includegraphics[width=\textwidth,height=12.4cm,keepaspectratio]{figures/rendered/fig_capstone_architecture.pdf}
   \caption[Dua jalur arsitektur sistem Capstone]{Blok berwarna pada panel (a) menunjukkan jalur Subsistem A dan platform uji. Pada panel (b), warna menandai jalur Subsistem B, perencana NMPC, dan platform uji. Blok di luar jalur masing-masing ditampilkan dalam abu-abu.}
   \label{fig:capstone-architecture}
-\end{figure}
+\end{figure}}
 
-
+\clearpage
 {\setlength{\intextsep}{4pt}
 \begin{table}[H]
 \centering
@@ -43,19 +43,18 @@ Rancangan utama yang dievaluasi menggunakan H-JEPA pada \textit{digital twin} Mu
 \toprule
 \textbf{Aspek} & \textbf{Kesenjangan} & \textbf{Kebutuhan} \\
 \midrule
-Navigasi visual dan kendali & Kamera FPV memiliki pandangan terbatas di tikungan; latensi inferensi dan optimasi membatasi siklus kendali. & H-JEPA hierarkis dan NMPC 5 Hz; uji E1--E6 dan penghenti darurat independen. \\
-Pemetaan model hibrida & Konversi dan akses memori dapat memengaruhi prediksi serta biaya inferensi. & Seleksi model dari sembilan modul dan pemetaan ke KR260; profil inti PL dan sistem PS--PL+DMA. \\
+Navigasi visual dan kendali & Kamera FPV memiliki pandangan terbatas di tikungan, sedangkan latensi inferensi dan optimasi membatasi siklus kendali. & H-JEPA hierarkis dan NMPC 5 Hz yang tervalidasi pada uji E1--E6 dengan penghenti darurat independen. \\
+Pemetaan model hibrida & Konversi dan akses memori dapat memengaruhi prediksi serta latensi dan energi inferensi. & Seleksi model dari sembilan modul dan pemetaan ke KR260 dengan profil terpisah antara inti PL dan sistem PS--PL+DMA. \\
 \bottomrule
 \end{tabularx}
-\end{table}}
+\end{table}
 
-\clearpage
 \begin{table}[H]
 \centering
 \footnotesize\singlespacing
 \caption{Perangkat lunak pendukung dan perangkat keras utama.}
 \label{tab:perangkat-sistem}
-\begin{tabularx}{\textwidth}{@{}L{3.05cm}X X@{}}
+\begin{tabularx}{\textwidth}{@{}L{3.05cm}XX@{}}
 \toprule
 \textbf{Kegiatan} & \textbf{Perangkat} & \textbf{Penggunaan} \\
 \midrule
@@ -64,17 +63,17 @@ Navigasi kalang tertutup & JetAuto, Orin Nano 8 GB, ROS 2 & Perencanaan, telemet
 Eksplorasi akselerator & KR260, Vitis HLS, Vivado & Sintesis, implementasi PS--PL, dan pengukuran. \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table}}
 
 \section{Pembagian Peran Tim Capstone}
 \label{sec:pembagian-peran}
 
 Karol menyerahkan \textit{checkpoint} ANN, spesifikasi antarmuka sembilan modul, dan skenario evaluasi. Brian mengembalikan model hibrida terkuantisasi, \textit{bitstream} KR260, serta pengukuran kualitas prediksi dan kinerja perangkat keras. Gambar~\ref{fig:role-integration} menunjukkan urutan serah terima. Tabel~\ref{tab:pembagian-peran} merangkum tanggung jawabnya.
 
-{\setlength{\intextsep}{6pt}
+{\setlength{\intextsep}{5pt}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\textwidth,height=8.0cm,keepaspectratio]{figures/rendered/fig_role_integration.pdf}
+  \includegraphics[width=0.90\textwidth,height=5.6cm,keepaspectratio]{figures/rendered/fig_role_integration.pdf}
   \caption{Alur kerja paralel dan serah terima artefak antarsubsistem.}
   \label{fig:role-integration}
 \end{figure}
@@ -88,8 +87,8 @@ Karol menyerahkan \textit{checkpoint} ANN, spesifikasi antarmuka sembilan modul,
 \toprule
 \textbf{Anggota tim} & \textbf{Tanggung jawab} & \textbf{Artefak integrasi} \\
 \midrule
-Karol Yangqian Poetracahya (13523093) & Menyiapkan korpus FPV dan H-JEPA acuan; mengoptimalkan NMPC di Orin Nano; menguji navigasi pada MuJoCo dan JetAuto. & \textit{Checkpoint} ANN, antarmuka model, korpus, dan skenario uji. \\
-Brian Albar Hadian (13523048) & Menyeleksi alokasi hibrida ANN--SNN; merancang dan menguji akselerator inferensi pada KR260 serta integrasi PS--PL. & Model hibrida terkuantisasi, \textit{bitstream}, dan profil kualitas serta kinerja. \\
+Karol Yangqian Poetracahya (13523093) & Menyiapkan korpus FPV dan H-JEPA acuan, mengoptimalkan NMPC di Orin Nano, serta menguji navigasi pada MuJoCo dan JetAuto. & \textit{Checkpoint} ANN, antarmuka model, korpus, dan skenario uji. \\
+Brian Albar Hadian (13523048) & Menyeleksi alokasi hibrida ANN--SNN serta merancang dan menguji akselerator inferensi pada KR260 beserta integrasi PS--PL. & Model hibrida terkuantisasi, \textit{bitstream}, dan profil kualitas serta kinerja. \\
 \bottomrule
 \end{tabularx}
 \end{table}}

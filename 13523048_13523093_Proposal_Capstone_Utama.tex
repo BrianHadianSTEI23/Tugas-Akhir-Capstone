@@ -43,7 +43,7 @@
     PROGRAM STUDI TEKNIK INFORMATIKA\\
     SEKOLAH TEKNIK ELEKTRO DAN INFORMATIKA\\
     INSTITUT TEKNOLOGI BANDUNG\\
-    Desember 2026\par}
+    DESEMBER 2026\par}
 \end{center}
 \end{titlepage}
 \hypersetup{pageanchor=true}
@@ -137,7 +137,7 @@
 \noindent Lampiran A. Dokumen Kelengkapan Proyek Capstone\dotfill\pageref{app:kelengkapan}\par
 \noindent\hspace*{0.7cm}A.1 Rencana Umum Proyek Bersama\dotfill\pageref{app:rencana-umum}\par
 \noindent\hspace*{0.7cm}A.2 Spesifikasi Kebutuhan Sistem Terpadu\dotfill\pageref{app:spesifikasi}\par
-\noindent\hspace*{0.7cm}A.3 Rancangan Sistem dan Antarmuka Antar-Subsistem\dotfill\pageref{app:rancangan}\par
+\noindent\hspace*{0.7cm}A.3 Rancangan Sistem dan Antarmuka Antarsubsistem\dotfill\pageref{app:rancangan}\par
 \noindent\hspace*{0.7cm}A.4 Rencana Pengujian Sistem dan Pengujian Integrasi\dotfill\pageref{app:pengujian}\par
 }
 
@@ -171,24 +171,27 @@
 \bottomrule
 \endfoot
 ACT & \textit{Action Chunking with Transformers} \\
-AMR & \textit{Autonomous Mobile Robot} \\
 ANN & \textit{Artificial Neural Network} \\
-AV & \textit{Autonomous Vehicle} \\
 AXI & \textit{Advanced eXtensible Interface} \\
 BRAM / URAM & \textit{Block Random Access Memory} / \textit{UltraRAM} \\
 CEM & \textit{Cross-Entropy Method} \\
+Conv-VAE & \textit{Convolutional Variational Autoencoder} \\
 DDR4 & \textit{Double Data Rate 4} \\
 DMA & \textit{Direct Memory Access} \\
 DOF & \textit{Degrees of Freedom} \\
 DSP & \textit{Digital Signal Processing} \\
 DWA & \textit{Dynamic Window Approach} \\
+FIFO & \textit{First-In, First-Out} \\
+FP16 & \textit{16-bit Floating-Point} \\
 FPGA & \textit{Field-Programmable Gate Array} \\
 FPV & \textit{First-Person View} \\
 FSM & \textit{Finite-State Machine} \\
 GC-ACT & \textit{Goal-Conditioned Action Chunking with Transformers} \\
+HDF5 & \textit{Hierarchical Data Format version 5} \\
 H-JEPA & \textit{Hierarchical Joint-Embedding Predictive Architecture} \\
 HLS & \textit{High-Level Synthesis} \\
 HWM & \textit{Hierarchical Planning with Latent World Models} \\
+IBVS & \textit{Image-Based Visual Servoing} \\
 IDM & \textit{Inverse-Dynamics Modeling} \\
 II & \textit{Initiation Interval} \\
 IMU & \textit{Inertial Measurement Unit} \\
@@ -199,24 +202,33 @@ LIF & \textit{Leaky Integrate-and-Fire} \\
 LNM & \textit{Learnable Neuron Model} \\
 LUT / FF & \textit{Look-Up Table} / \textit{Flip-Flop} \\
 MAC & \textit{Multiply-Accumulate} \\
+MLP & \textit{Multilayer Perceptron} \\
 MPPI & \textit{Model Predictive Path Integral} \\
 Multi-LRA & \textit{Multi Logical Residual Architecture} \\
 NMPC & \textit{Nonlinear Model Predictive Control} \\
 NMSE & \textit{Normalized Mean Squared Error} \\
+ONNX & \textit{Open Neural Network Exchange} \\
 PE & \textit{Processing Element} \\
+PIC & \textit{Person in Charge} \\
 PL / PS & \textit{Programmable Logic} / \textit{Processing System} \\
+QoS & \textit{Quality of Service} \\
+RAM & \textit{Random Access Memory} \\
+RGB & \textit{Red, Green, Blue} \\
 ROS 2 & \textit{Robot Operating System 2} \\
+RPS & \textit{Revolutions per Second} \\
 RTL & \textit{Register-Transfer Level} \\
 SDSA & \textit{Spike-Driven Self-Attention} \\
+sEMG & \textit{Surface Electromyography} \\
 SIGReg & \textit{Sketched Isotropic Gaussian Regularization} \\
 SLAM & \textit{Simultaneous Localization and Mapping} \\
 SNN & \textit{Spiking Neural Network} \\
+SOM & \textit{System-on-Module} \\
 SPL & \textit{Success weighted by Path Length} \\
 SR & \textit{Success Rate} \\
-TOPS & \textit{Tera Operations per Second} \\
 TTFS & \textit{Time-to-First-Spike} \\
-VLA & \textit{Vision-Language-Action} \\
+ViT & \textit{Vision Transformer} \\
 WNS & \textit{Worst Negative Slack} \\
+Yao-MS & \textit{Membrane Shortcut} Yao \\
 \bottomrule
 \end{xltabular}
 }
@@ -240,19 +252,17 @@ WNS & \textit{Worst Negative Slack} \\
 \endhead
 \bottomrule
 \endfoot
+\textit{Action policy} & \textit{Policy} pemetaan observasi langsung menjadi perintah aksi tanpa optimasi lintasan pada ruang laten. \\
 \textit{Action-conditioned predictor} & Modul prediktor yang memperkirakan representasi laten keadaan masa depan berdasarkan riwayat keadaan dan rangkaian aksi. \\
-\textit{Continuous latent readout} & Mekanisme pembacaan balik keluaran \textit{spike} SNN ke vektor laten kontinu yang kompatibel dengan antarmuka H-JEPA. \\
-\textit{Cost-geometry bottleneck} & Kondisi ketika fungsi jarak pada ruang laten tunggal menjadi datar melintasi tikungan buta sehingga perencana gagal menemukan arah memutar. \\
-\textit{Digital twin} & Model simulasi fisika berakurasi tinggi (MuJoCo) yang merepresentasikan dinamika dan sensor robot fisik sebelum pengujian lapangan. \\
+\textit{Continuous latent readout} & Mekanisme pemetaan keluaran \textit{spike} SNN menjadi vektor laten kontinu yang kompatibel dengan antarmuka H-JEPA. \\
+\textit{Digital twin} & Model simulasi fisika (MuJoCo) yang merepresentasikan dinamika dan sensor robot fisik sebelum pengujian lapangan. \\
 \textit{Disturbance observer} & Estimator yang memperkirakan pengaruh gangguan dari respons sistem teramati. \\
-\textit{Domain randomization} & Variasi acak parameter visual dan fisika di simulasi untuk meningkatkan ketahanan transfer kebijakan ke dunia nyata (\textit{sim2real}). \\
-\textit{Persistence-gated residual reuse} & Mekanisme koreksi prediksi satu langkah berbasis galat residual laten yang hanya aktif ketika gangguan terdeteksi persisten oleh gerbang ambang. \\
-\textit{Perceptual aliasing} & Kemiripan tampilan visual antarlokasi berbeda pada kamera monokular yang menyulitkan pembedaan posisi robot. \\
-\textit{Receding-horizon planning} & Strategi optimasi lintasan pada jendela waktu terbatas yang hanya mengeksekusi sebagian awal rencana sebelum merencanakan ulang. \\
-\textit{Slow-feature collapse} & Degenerasi representasi ketika \textit{encoder} hanya mempertahankan fitur latar yang berubah lambat dan mengabaikan pose gerak robot. \\
+\textit{Domain randomization} & Variasi acak parameter visual dan fisika di simulasi untuk meningkatkan ketahanan transfer model ke dunia nyata. \\
+\textit{Flat world model} & \textit{World model} satu tingkat resolusi temporal tanpa dekomposisi subtujuan hierarkis. \\
+\textit{Persistence-gated residual reuse} & Mekanisme koreksi prediksi satu langkah berbasis galat residual laten yang hanya aktif ketika gangguan bertahan melampaui ambang yang ditetapkan. \\
 \textit{Spearman rank correlation} & Korelasi peringkat untuk mengukur hubungan monoton dua variabel pada uji E1. \\
-\textit{Spike-aware execution} & Eksekusi perangkat keras yang menekan operasi aritmetika dan peralihan sinyal pada operan bernilai nol melalui \textit{clock-enable} dan isolasi operan. \\
-\textit{Zero-shot visual planning} & Perencanaan lintasan menuju tujuan atau tata letak baru melalui optimasi di ruang laten tanpa melatih ulang bobot model maupun fungsi \textit{reward}. \\
+\textit{World model} & Model internal yang mempelajari dinamika lingkungan untuk memprediksi konsekuensi aksi. \\
+\textit{Zero-shot} & Perencanaan lintasan menuju tujuan atau tata letak baru melalui optimasi di ruang laten tanpa melatih ulang bobot model maupun mendefinisikan fungsi \textit{reward} baru. \\
 \bottomrule
 \end{xltabular}
 }
@@ -281,21 +291,20 @@ WNS & \textit{Worst Negative Slack} \\
 \bottomrule
 \endfoot
 $L,\ell$ & Jumlah tingkat hierarki H-JEPA dan indeks tingkat. \\
-$E^{(\ell)},A^{(\ell)},P^{(\ell)}$ & \textit{Encoder} keadaan, \textit{encoder} aksi, dan prediktor pada tingkat $\ell$. \\
+$E^{(\ell)},A^{(\ell)},P^{(\ell)}$ & \textit{State encoder}, \textit{action encoder}, dan prediktor pada tingkat $\ell$. \\
 $H_\ell,s_\ell,D$ & Horizon, \textit{stride} temporal, dan dimensi laten. \\
 $o_t,o_g$ & Observasi citra pada waktu $t$ dan citra referensi tujuan. \\
 $z_t^{(\ell)}$ & Keadaan laten pada tingkat $\ell$ dan waktu $t$. \\
-$b_m$ & Alokasi modul $m$ ($0$ untuk ANN dan $1$ untuk SNN). \\
 $N_{\mathrm{arsitektur}}, N_{\mathrm{hardware}}$ & Jumlah alokasi arsitektur dan jumlah konfigurasi perangkat keras. \\
 $\epsilon_{\mathrm{pred}},\epsilon_{\max}$ & Galat prediksi laten dan batas galat yang diterima. \\
 $S_{\mathrm{nav}},S_{\min}$ & Keberhasilan navigasi dan ambang minimumnya. \\
 $L_{99},E_{\mathrm{inf}}$ & Latensi persentil ke-99 dan energi per inferensi. \\
 $R_{\mathrm{PL}},R_{\mathrm{KR260}}$ & Vektor penggunaan sumber daya PL dan batas kapasitas perangkat. \\
-$\mathcal{L}_{\mathrm{KD}}$ & Fungsi \textit{loss} untuk distilasi pengetahuan. \\
-$a_t=(v_x,\omega_z)$ & Aksi planar, terdiri atas kecepatan longitudinal dan laju \textit{yaw}. \\
+$a_t=(v_x,\omega_z),v_y$ & Aksi planar (kecepatan longitudinal dan laju \textit{yaw}) serta kecepatan lateral yang dinolkan. \\
+$(x,y,\theta)$ & Pose planar robot pada bidang koridor. \\
 $d_{\min}$ & Jarak minimum ke rintangan berdasarkan pengukuran RPLiDAR A1. \\
-$\hat z_{t+\xi}^{(1)},\xi$ & Proyeksi keadaan laten tingkat pertama dan jumlah langkah proyeksi. \\
-$\rho_S^{(\ell)}$ & \textit{Spearman rank correlation} antara jarak Euclidean laten dan jarak geodesik tersisa menuju tujuan pada tingkat $\ell$. \\
+$\hat z_{t+\xi}^{(1)},\xi$ & Proyeksi keadaan laten tingkat pertama dan \textit{commit width} (jumlah langkah proyeksi). \\
+$\rho_S^{(\ell)}$ & \textit{Spearman rank correlation} antara jarak Euclidean laten dan sisa jarak geodesik menuju tujuan pada tingkat $\ell$. \\
 \end{xltabular}
 }
 \clearpage
