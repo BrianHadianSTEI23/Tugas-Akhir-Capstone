@@ -23,12 +23,12 @@ Lampiran ini merangkum empat dokumen kelengkapan wajib proyek Tugas Akhir Capsto
 \section*{A.1 Rencana Umum Proyek Bersama}
 \label{app:rencana-umum}
 
-Rencana umum proyek mengikat kemajuan kedua anggota tim melalui delapan gerbang keputusan (\textit{decision gates}) lintas fase mulai Desember 2026 hingga Juni 2027 sebagaimana dirangkum pada Tabel~\ref{tab:lamp-milestone}.
+Rencana umum proyek mengikat kemajuan kedua anggota tim melalui tiga belas tonggak lintas fase, dari Desember 2026 hingga Juni 2027, sebagaimana dirangkum pada Tabel~\ref{tab:lamp-milestone}.
 
 \begin{table}[H]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{3.5pt}
 \caption{Tonggak pencapaian bersama (\textit{joint milestones}) dan gerbang keputusan proyek Capstone}
 \label{tab:lamp-milestone}
@@ -39,10 +39,15 @@ Rencana umum proyek mengikat kemajuan kedua anggota tim melalui delapan gerbang 
 18 Des 2026 & Bersama & Pengumpulan Proposal Lengkap & Proposal Utama dan dua Proposal Individu final disetujui tim pembimbing. \\
 14 Jan 2027 & Bersama & Infrastruktur JetAuto \& \textit{Baseline} ANN & Pengaman LiDAR 10 Hz, \textit{digital twin} MuJoCo 500 Hz, protokol eksperimen, dan \textit{baseline} ANN reprodusibel. \\
 31 Jan 2027 & 13523093 & Model H-JEPA FPV Lolos E1--E2 & $\rho_S^{(3)} \ge 0{,}70$ ($\rho_S^{(3)} > \rho_S^{(1)}$) dan NMSE pose $\ge 20\%$ lebih baik dari ablasi tanpa IDM; \textit{checkpoint} diserahkan ke 13523048. \\
+11 Feb 2027 & 13523048 & SNN Fungsional & Neuron, \textit{encoder}, perhatian, dan pembacaan laten SNN lulus uji fungsional. \\
 28 Feb 2027 & 13523093 & Validasi Fisik JetAuto Selesai & Latensi Orin Nano $\le 180$ ms ($\le 4{,}5$ GB RAM), SR/SPL unggul $\ge 15$ poin di MuJoCo, dan uji fisik E3--E6 tuntas. \\
-25 Mar 2027 & 13523048 & Pembekuan Model Hibrida Tahap I & Satu arsitektur hibrida ANN-SNN terpilih dari ruang $2^9=512$ dan variasi internal SNN disertai bukti komparatif. \\
-29 Apr 2027 & 13523048 & Integrasi FPGA KR260 Tercapai & Desain faktor H1--H6 selesai, sintesis dan integrasi PS-PL (AXI/DMA/DDR4) berhasil dengan $\mathrm{WNS} \ge 0$. \\
-13 Mei 2027 & Bersama & Evaluasi Terpadu KR260 Selesai & Karakterisasi PL vs PS-PL+DMA (LUT/FF/BRAM/URAM/DSP, $L_{99}$, daya, energi) dan komparasi kualitas navigasi tuntas. \\
+18 Mar 2027 & 13523048 & Eksperimen Tahap I Selesai & Alokasi ANN--SNN, variasi internal SNN, dan KD dibandingkan pada protokol yang sama. \\
+25 Mar 2027 & 13523048 & Pembekuan Model Hibrida Tahap I & Satu arsitektur hibrida ANN--SNN terpilih dari ruang $2^9=512$ dan variasi internal SNN disertai bukti komparatif. \\
+15 Apr 2027 & 13523048 & Rancangan Tahap II Dibekukan & Seleksi Pareto 64 konfigurasi H1--H6, verifikasi \textit{datapath}/FSM, dan kelayakan implementasi. \\
+29 Apr 2027 & 13523048 & Integrasi FPGA KR260 Tercapai & Desain faktor H1--H6 selesai, sintesis dan integrasi PS--PL (AXI/DMA/DDR4) berhasil dengan $\mathrm{WNS} \ge 0$. \\
+6 Mei 2027 & 13523048 & Pengukuran KR260 Selesai & Profil inti PL dan sistem PS--PL+DMA mencakup $L_{99}$, energi, dan sumber daya. \\
+13 Mei 2027 & Bersama & Evaluasi Terpadu KR260 Selesai & Karakterisasi PL vs PS--PL+DMA (LUT/FF/BRAM/URAM/DSP, $L_{99}$, daya, energi) dan komparasi kualitas navigasi tuntas. \\
+28 Mei 2027 & 13523048 & Paket Tesis Brian Selesai & Naskah, artefak, dan hasil pengukuran Tahap I--II siap diaudit. \\
 Jun 2027 & Bersama & Sidang TA \& Revisi Akhir & Buku TA terkompilasi bersih, artefak eksperimen reprodusibel, demonstrasi berjalan, dan lulus Sidang TA. \\
 \bottomrule
 \end{tabular}
@@ -72,7 +77,7 @@ Sensor Utama \& Diagnostik & Kamera RGB depan ($128\times128$ @ 5 Hz); IMU 6-sum
 Pengaman \& Acuan \textit{Oracle} & RPLiDAR A1 2D (\texttt{/scan} @ 10 Hz) & Terisolasi penuh dari kebijakan terlatih; mengendalikan penghenti darurat deterministik ($d_{\min} < 0{,}25$ m) serta pencatat acuan SLAM \textit{offline}. \\
 Aktuasi \& Sasis & Hiwonder JetAuto + papan STM32 (abstraksi 2-DOF \textit{unicycle}) & Menerima perintah serial \texttt{4$\times$float32} RPS ($v_y \equiv 0$, $|\omega_z| \le 0{,}6\text{--}0{,}8$ rad/s); tegangan baterai LiPo dijaga $>11{,}4$ V demi traksi seragam. \\
 Komputasi \textit{Edge} (Subsistem A) & NVIDIA Jetson Orin Nano 8 GB (PyTorch FP16 + CUDA Graphs / ONNX-TensorRT) & Menjalankan perencanaan asinkron 5 Hz ($\le 180$ ms per siklus, \textit{commit width} $\xi=2$) dengan batas konsumsi RAM operasional $\le 4{,}5$ GB. \\
-Akselerator FPGA (Subsistem B) & AMD Kria KR260 (Zynq UltraScale+ XCK26; 4 GB DDR4; 117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, 1.248 DSP) \parencite{amdDS987k26} & Menjalankan inferensi model hibrida ANN-SNN H-JEPA pada PL via AXI4-Lite (kontrol H1--H6), AXI-MM/DMA (bobot besar DDR4), dan AXI-Stream (laten/aksi) dengan \textit{timing closure} $\mathrm{WNS} \ge 0$. \\
+Akselerator FPGA (Subsistem B) & AMD Kria KR260 (Zynq UltraScale+ XCK26; 4 GB DDR4; 117.120 LUT, 234.240 FF, 144 BRAM, 64 URAM, 1.248 DSP) \parencite{amdDS987k26} & Menjalankan inferensi model hibrida ANN--SNN H-JEPA pada PL via AXI4-Lite (kontrol H1--H6), AXI-MM/DMA (bobot besar DDR4), dan AXI-Stream (laten/aksi) dengan \textit{timing closure} $\mathrm{WNS} \ge 0$. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -86,8 +91,9 @@ Akselerator FPGA (Subsistem B) & AMD Kria KR260 (Zynq UltraScale+ XCK26; 4 GB DD
 Keterpaduan Subsistem A (13523093) dan Subsistem B (13523048) dijaga melalui kontrak antarmuka tingkat model, data, dan evaluasi berikut:
 \begin{enumerate}
   \item \textbf{Kontrak Arsitektur Sembilan Modul H-JEPA:} Model acuan mempertahankan struktur tiga tingkat ($L=3$), \textit{temporal stride} $(s_1, s_2, s_3)=(1, 2, 2)$, horizon $H=(2, 2, 6)$, \textit{encoder} visual ViT-Tiny/16 berdimensi laten $D=192$, tiga \textit{state encoder} $E^{(1..3)}$, tiga \textit{action encoder} $A^{(1..3)}$, dan tiga prediktor kausal $P^{(1..3)}$ pada ruang aksi 2-DOF $(v_x, \omega_z)$.
-  \item \textbf{Kontrak Artefak Model dan Kuantisasi:} Subsistem A menyerahkan \textit{checkpoint} PyTorch ANN H-JEPA terlatih beserta berkas konfigurasi dan korpus uji HDF5 FPV; Subsistem B menjaga antarmuka masukan-keluaran vektor laten kontinu identik agar model hibrida ANN-SNN dan implementasi \textit{fixed-point} FPGA dapat dievaluasi menggunakan \textit{harness} perencanaan NMPC yang sama.
+  \item \textbf{Kontrak Artefak Model dan Kuantisasi:} Subsistem A menyerahkan \textit{checkpoint} PyTorch ANN H-JEPA terlatih beserta berkas konfigurasi dan korpus uji HDF5 FPV; Subsistem B menjaga antarmuka masukan-keluaran vektor laten kontinu identik agar model hibrida ANN--SNN dan implementasi \textit{fixed-point} FPGA dapat dievaluasi menggunakan \textit{harness} perencanaan NMPC yang sama.
   \item \textbf{Kontrak Pemisahan Cakupan Perangkat Keras:} Pada AMD Kria KR260, memori DDR4 4 GB menyimpan bobot \textit{bulk} dan log laten, sedangkan BRAM/URAM lokal menyimpan \textit{tile} bobot aktif, aktivasi, dan potensial membran neuron SNN melalui \textit{double buffering} dan saluran FIFO.
+  \item \textbf{Kontrak Kelayakan dan Skenario:} Keberhasilan episode mensyaratkan radius tujuan $\le 0{,}35\text{ m}$, selisih \textit{yaw} $\le 30^\circ$, waktu $\le 60$ detik, dan tanpa pemicuan penghenti darurat LiDAR. Subsistem B menyaring $2^6=64$ konfigurasi FPGA H1--H6 melalui \textit{Pareto front} $(L_{99},E_{\mathrm{inf}},R_{\mathrm{PL}})$ setelah verifikasi \textit{datapath}/FSM.
 \end{enumerate}
 
 % ---------------------------------------------------------------------------
@@ -96,7 +102,7 @@ Keterpaduan Subsistem A (13523093) dan Subsistem B (13523048) dijaga melalui kon
 \section*{A.4 Rencana Pengujian Sistem dan Pengujian Integrasi}
 \label{app:pengujian}
 
-Pengujian integrasi dijalankan secara bertahap dari verifikasi \textit{offline} dan \textit{digital twin} MuJoCo menuju koridor fisik Hiwonder JetAuto serta pengukuran perangkat keras pada papan AMD Kria KR260. Matriks skenario pengujian integrasi terpadu dirangkum pada Tabel~\ref{tab:lamp-uji}.
+Pengujian integrasi dijalankan bertahap dari verifikasi \textit{offline} dan MuJoCo menuju koridor fisik JetAuto serta pengukuran KR260. Episode dinyatakan berhasil pada radius $\le 0{,}35\text{ m}$, selisih \textit{yaw} $\le 30^\circ$, waktu $\le 60$ detik, dan tanpa intervensi penghenti darurat LiDAR. Sebanyak 64 konfigurasi FPGA H1--H6 disaring melalui \textit{Pareto front} setelah verifikasi \textit{datapath}/FSM. Tabel~\ref{tab:lamp-uji} merangkum matriks pengujian.
 
 \begin{table}[H]
 \centering
@@ -109,10 +115,10 @@ Pengujian integrasi dijalankan secara bertahap dari verifikasi \textit{offline} 
 \toprule
 \textbf{Kode} & \textbf{Lingkup Pengujian} & \textbf{Skenario \& Konfigurasi Uji} & \textbf{Metrik \& Kriteria Keberhasilan} \\
 \midrule
-\textbf{IT-1} & Verifikasi Representasi \& Ekuivalensi (E1--E2) & Uji \textit{offline} H-JEPA ANN vs kandidat hibrida ANN-SNN dan simulasi \textit{fixed-point} pada korpus FPV. & Pada model ANN tiga tingkat, E1 menargetkan $\rho_S^{(3)} \ge 0{,}70$ dan $\rho_S^{(3)}>\rho_S^{(1)}$; E2 menargetkan penurunan NMSE pose $\ge 20\%$ dari ablasi tanpa IDM. Verifikasi \textit{fixed-point} menguji $\epsilon_{\mathrm{pred}}\le\epsilon_{\max}$. \\
+\textbf{IT-1} & Verifikasi Representasi \& Ekuivalensi (E1--E2) & Uji \textit{offline} H-JEPA ANN vs kandidat hibrida ANN--SNN dan simulasi \textit{fixed-point} pada korpus FPV. & Pada model ANN tiga tingkat, E1 menargetkan $\rho_S^{(3)} \ge 0{,}70$ dan $\rho_S^{(3)}>\rho_S^{(1)}$; E2 menargetkan penurunan NMSE pose $\ge 20\%$ dari ablasi tanpa IDM. Verifikasi \textit{fixed-point} menguji $\epsilon_{\mathrm{pred}}\le\epsilon_{\max}$. \\
 \textbf{IT-2} & Integrasi Navigasi Kalang Tertutup (E3--E4) & Koridor P \textit{held-out} $6{,}0 \times 4{,}0$ m dengan sekat tertutup dan rintangan bergerak (MuJoCo 50 episode; fisik JetAuto 10--15 episode; 5 pembanding). & SR dan SPL unggul $\ge 15$ poin dari pembanding tanpa peta terbaik pada simulasi dan lebih baik secara konsisten pada koridor fisik. Catat intervensi penghenti darurat RPLiDAR A1 ($d_{\min}<0{,}25$ m). \\
 \textbf{IT-3} & Profil \textit{Edge} Orin Nano \& Gangguan Beban (E5--E6) & Ablasi \textit{solver} 4-D (AdamW CUDA Graphs vs CEM/MPPI TensorRT) di Orin Nano 8 GB serta uji beban asimetris 0 kg vs 1 kg dengan IMU 6-sumbu. & Latensi $\le 180$ ms (5 Hz), RAM $\le 4{,}5$ GB; simpangan \textit{yaw} dan galat 1-langkah turun $\ge 25\%$ (1 kg) dengan degradasi SR $\le 5$ poin (0 kg). \\
-\textbf{IT-4} & Integrasi PS-PL \& Karakterisasi FPGA KR260 & Eksekusi model hibrida terpilih pada AMD Kria KR260 untuk konfigurasi Pareto terpilih (H1--H6) pada beban kerja H-JEPA yang sama. & Utilisasi LUT/FF/BRAM/URAM/DSP $\le R_{\mathrm{KR260}}$, $\mathrm{WNS} \ge 0$, pengukuran terpisah PL vs PS-PL+DMA (latensi median/$L_{99}$, \textit{throughput}/II, daya, $E_{\mathrm{inf}}$, DDR4). \\
+\textbf{IT-4} & Integrasi PS--PL \& Karakterisasi FPGA KR260 & Eksekusi model hibrida terpilih pada AMD Kria KR260 untuk konfigurasi Pareto terpilih (H1--H6) pada beban kerja H-JEPA yang sama. & Utilisasi LUT/FF/BRAM/URAM/DSP $\le R_{\mathrm{KR260}}$, $\mathrm{WNS} \ge 0$, pengukuran terpisah PL vs PS--PL+DMA (latensi median/$L_{99}$, \textit{throughput}/II, daya, $E_{\mathrm{inf}}$, DDR4). \\
 \bottomrule
 \end{tabular}
 \end{table}

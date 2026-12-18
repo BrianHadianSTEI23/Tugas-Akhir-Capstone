@@ -103,6 +103,16 @@
   \end{minipage}
 \end{center}
 
+% Tanda tangan Pembimbing II dan III dipindahkan dari proposal utama
+% bertanda tangan di tugas_akhir/TAVault/10-NewDraft/signed/.
+% Koordinat dalam bp mengacu pada halaman persetujuan A4 sumber.
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west,inner sep=0pt] at ([xshift=337bp,yshift=-501bp]current page.north west)
+    {\includegraphics[width=124bp,height=58bp]{assets/approval_signatures/supervisor_ii.png}};
+  \node[anchor=north west,inner sep=0pt] at ([xshift=257bp,yshift=-627bp]current page.north west)
+    {\includegraphics[width=91bp,height=66bp]{assets/approval_signatures/supervisor_iii.png}};
+\end{tikzpicture}
+
 % ===========================================================================
 % LEMBAR IDENTITAS TUGAS AKHIR CAPSTONE
 % ===========================================================================
@@ -228,17 +238,20 @@ AV & \textit{Autonomous Vehicle} \\
 AXI & \textit{Advanced eXtensible Interface} \\
 BRAM / URAM & \textit{Block Random Access Memory} / \textit{UltraRAM} \\
 CEM & \textit{Cross-Entropy Method} \\
+DDR4 & \textit{Double Data Rate 4} \\
 DMA & \textit{Direct Memory Access} \\
 DOF & \textit{Degrees of Freedom} \\
 DSP & \textit{Digital Signal Processing} \\
 DWA & \textit{Dynamic Window Approach} \\
 FPGA & \textit{Field-Programmable Gate Array} \\
 FPV & \textit{First-Person View} \\
+FSM & \textit{Finite-State Machine} \\
 GC-ACT & \textit{Goal-Conditioned Action Chunking with Transformers} \\
 H-JEPA & \textit{Hierarchical Joint-Embedding Predictive Architecture} \\
 HLS & \textit{High-Level Synthesis} \\
 HWM & \textit{Hierarchical Planning with Latent World Models} \\
 IDM & \textit{Inverse-Dynamics Modeling} \\
+II & \textit{Initiation Interval} \\
 IMU & \textit{Inertial Measurement Unit} \\
 JEPA & \textit{Joint-Embedding Predictive Architecture} \\
 KD & \textit{Knowledge Distillation} \\
@@ -254,18 +267,16 @@ NMSE & \textit{Normalized Mean Squared Error} \\
 PE & \textit{Processing Element} \\
 PL / PS & \textit{Programmable Logic} / \textit{Processing System} \\
 ROS 2 & \textit{Robot Operating System 2} \\
+RTL & \textit{Register-Transfer Level} \\
 SDSA & \textit{Spike-Driven Self-Attention} \\
 SIGReg & \textit{Sketched Isotropic Gaussian Regularization} \\
 SLAM & \textit{Simultaneous Localization and Mapping} \\
 SNN & \textit{Spiking Neural Network} \\
 SPL & \textit{Success weighted by Path Length} \\
 SR & \textit{Success Rate} \\
+TOPS & \textit{Tera Operations per Second} \\
 TTFS & \textit{Time-to-First-Spike} \\
 VLA & \textit{Vision-Language-Action} \\
-DDR4 & \textit{Double Data Rate 4} \\
-II & \textit{Initiation Interval} \\
-RTL & \textit{Register-Transfer Level} \\
-TOPS & \textit{Tera Operations per Second} \\
 WNS & \textit{Worst Negative Slack} \\
 \bottomrule
 \end{xltabular}
@@ -294,15 +305,15 @@ WNS & \textit{Worst Negative Slack} \\
 \textit{Continuous latent readout} & Mekanisme pembacaan balik keluaran \textit{spike} SNN ke vektor laten kontinu yang kompatibel dengan antarmuka H-JEPA. \\
 \textit{Cost-geometry bottleneck} & Kondisi ketika fungsi jarak pada ruang laten tunggal menjadi datar melintasi tikungan buta sehingga perencana gagal menemukan arah memutar. \\
 \textit{Digital twin} & Model simulasi fisika berakurasi tinggi (MuJoCo) yang merepresentasikan dinamika dan sensor robot fisik sebelum pengujian lapangan. \\
+\textit{Disturbance observer} & Estimator yang memperkirakan pengaruh gangguan dari respons sistem teramati. \\
 \textit{Domain randomization} & Variasi acak parameter visual dan fisika di simulasi untuk meningkatkan ketahanan transfer kebijakan ke dunia nyata (\textit{sim2real}). \\
 \textit{Persistence-gated residual reuse} & Mekanisme koreksi prediksi satu langkah berbasis galat residual laten yang hanya aktif ketika gangguan terdeteksi persisten oleh gerbang ambang. \\
 \textit{Perceptual aliasing} & Kemiripan tampilan visual antarlokasi berbeda pada kamera monokular yang menyulitkan pembedaan posisi robot. \\
 \textit{Receding-horizon planning} & Strategi optimasi lintasan pada jendela waktu terbatas yang hanya mengeksekusi sebagian awal rencana sebelum merencanakan ulang. \\
 \textit{Slow-feature collapse} & Degenerasi representasi ketika \textit{encoder} hanya mempertahankan fitur latar yang berubah lambat dan mengabaikan pose gerak robot. \\
+\textit{Spearman rank correlation} & Korelasi peringkat untuk mengukur hubungan monoton dua variabel pada uji E1. \\
 \textit{Spike-aware execution} & Eksekusi perangkat keras yang menekan operasi aritmetika dan peralihan sinyal pada operan bernilai nol melalui \textit{clock-enable} dan isolasi operan. \\
 \textit{Zero-shot visual planning} & Perencanaan lintasan menuju tujuan atau tata letak baru melalui optimasi di ruang laten tanpa melatih ulang bobot model maupun fungsi \textit{reward}. \\
-\textit{Spearman rank correlation} & Korelasi peringkat untuk mengukur hubungan monoton dua variabel pada uji E1. \\
-\textit{Disturbance observer} & Estimator yang memperkirakan pengaruh gangguan dari respons sistem teramati. \\
 \bottomrule
 \end{xltabular}
 }

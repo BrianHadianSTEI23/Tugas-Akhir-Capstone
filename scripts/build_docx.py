@@ -23,10 +23,11 @@ IMG_DIR = os.path.join(REPO, "figures", "rendered")
 os.makedirs(WORK, exist_ok=True)
 os.makedirs(IMG_DIR, exist_ok=True)
 
-# 1. Compile main.tex twice to harvest exact .toc, .lof, .lot, .aux labels
-subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=REPO,
+# 1. Compile main TeX twice to harvest exact .toc, .lof, .lot, .aux labels
+MAIN_TEX = "13523048_13523093_Proposal_Capstone_Utama.tex"
+subprocess.run(["pdflatex", "-interaction=nonstopmode", MAIN_TEX], cwd=REPO,
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=REPO,
+subprocess.run(["pdflatex", "-interaction=nonstopmode", MAIN_TEX], cwd=REPO,
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 # Harvest label->number and label->page from all .aux files in root & chapters/
@@ -214,8 +215,8 @@ with open(body_tex, "w", encoding="utf-8") as f:
 
 subprocess.run(["pandoc", body_tex, "-f", "latex", "-t", "docx", "-o", body_docx], cwd=WORK, check=True)
 
-# 3. Extract Daftar Singkatan & Daftar Istilah from main.tex
-with open(os.path.join(REPO, "main.tex"), encoding="utf-8") as f:
+# 3. Extract Daftar Singkatan & Daftar Istilah from main TeX
+with open(os.path.join(REPO, MAIN_TEX), encoding="utf-8") as f:
     main_tex = f.read()
 
 def extract_gloss(marker):

@@ -4,7 +4,11 @@
 \section{Analisis Domain}
 \label{sec:analisis-domain}
 
-Capstone mengembangkan navigasi berbasis citra tujuan untuk Hiwonder JetAuto. Kamera monokular menjadi satu-satunya masukan visual perencana. RPLiDAR A1 berfungsi sebagai penghenti darurat dan sumber pose acuan \textit{offline}. Pada skenario seperti lorong tertutup atau tikungan buta, perencana perlu menilai konsekuensi aksi di luar pengamatan saat ini. Hasil H-JEPA pada Visual AntMaze memotivasi pengujian perencanaan hierarkis pada kondisi tersebut \parencite{zhang2026hjepa}.
+Pada kondisi eksisting, Subsistem A belum memiliki bukti bahwa hasil H-JEPA pada Visual AntMaze berlaku untuk kamera FPV bergerak, koridor baru, perubahan tampilan dan dinamika, serta anggaran komputasi \textit{edge} \parencite{zhang2026hjepa}. Subsistem B juga belum memiliki bukti bahwa mekanisme SNN yang diuji pada klasifikasi mempertahankan prediksi laten kontinu multi-langkah. Kapasitas memori \textit{on-chip} dan transfer DDR4 KR260 membatasi pemetaan model hibrida \parencite{gao2025spiketa}.
+
+Kondisi sasaran ialah navigasi kalang tertutup berbasis citra tujuan pada Hiwonder JetAuto dengan antarmuka prediksi laten yang tetap berlaku sesudah transformasi ANN--SNN. Kamera FPV menjadi masukan visual perencana; RPLiDAR A1 hanya menjadi penghenti darurat dan sumber pose acuan \textit{offline}. Kualitas navigasi, prediksi, latensi, dan biaya perangkat keras perlu dinilai pada skenario yang sepadan.
+
+Untuk mencapai kondisi tersebut, Subsistem A perlu melatih dan membandingkan model serta perencana pada simulasi dan robot fisik. Subsistem B perlu menyaring alokasi hibrida, memverifikasi kesetaraan numerik, lalu mengukur implementasi KR260 pada inti PL dan sistem PS--PL terintegrasi.
 
 \section{Analisis Kebutuhan}
 \label{sec:analisis-kebutuhan}
@@ -16,7 +20,9 @@ Subsistem B mempertahankan antarmuka prediksi model acuan saat mengganti modul t
 \section{Gambaran Umum Solusi}
 \label{sec:gambaran-umum-solusi}
 
-Subsistem A melatih H-JEPA di \textit{digital twin} MuJoCo dan menjalankan perencanaan NMPC pada Orin Nano. Subsistem B menggunakan \textit{checkpoint} ANN sebagai acuan dan mengevaluasi penggantian modul dengan komputasi SNN. Rancangan PL mengadaptasi prinsip buffer lokal dan pengolahan aliran data SpikeTA untuk diuji pada beban inferensi H-JEPA \parencite{gao2025spiketa}.
+Alternatif Subsistem A mencakup kebijakan aksi langsung, model dunia datar, dan H-JEPA ($L=2$ atau $L=3$), dengan masukan visual setara. ViT-Tiny/16 \textit{pretrained} dibandingkan dengan \textit{from-scratch}, termasuk ablasi IDM; perencana AdamW, CEM, dan MPPI diuji terhadap latensi dan navigasi. Koreksi dinamika dibandingkan tanpa koreksi, dengan \textit{residual reuse}, serta dengan \textit{persistence gate}. Subsistem B menyaring $2^9=512$ alokasi ANN--SNN, kemudian menguji delapan kombinasi internal SNN dan distilasi pada \textit{shortlist}. Dari $2^6=64$ konfigurasi FPGA H1--H6, kandidat dipilih melalui \textit{Pareto front} latensi, energi, dan sumber daya setelah verifikasi \textit{datapath}/FSM serta \textit{timing closure} $\mathrm{WNS}\ge 0$.
+
+Rancangan utama yang dievaluasi menggunakan H-JEPA pada \textit{digital twin} MuJoCo dan perencanaan NMPC pada Orin Nano. Subsistem B memakai \textit{checkpoint} ANN sebagai acuan bagi penggantian modul dengan komputasi SNN. Rancangan PL mengadaptasi buffer lokal dan pengolahan aliran data SpikeTA untuk beban inferensi H-JEPA \parencite{gao2025spiketa}.
 
 \clearpage
 \begin{figure}[H]
