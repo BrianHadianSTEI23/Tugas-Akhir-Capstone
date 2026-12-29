@@ -13,11 +13,11 @@ Presentasi final memuat 3 sesi berurutan dalam satu berkas PPTX. Setiap sesi mem
 
 | Sesi | Kanvas / Kartu / Mat | *Primary Accent* (Dominan) | *Primary Deep* | *12% Tint Fill* | *Secondary Accent* (Sangat Hemat) | *Ink Primary / Secondary / Muted / Dim* | *Border / Strong* |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Sesi 1: Capstone Utama** | `#FAF9F5` / `#F5F4ED` / `#E8E6DC` | **Warm Ochre** `#B87028` | `#8C531B` | `#F2E9DD` | Pine `#1E5244` (Karol) & Cobalt `#1B4B80` (Brian) **hanya** untuk membedakan 2 subsistem | `#141413` / `#30302E` / `#5E5D59` / `#87867F` | `#DEDCD1` / `#C2C0B6` |
-| **Sesi 2: Proposal Brian** | `#F7F8FA` / `#F0F2F5` / `#E3E6EC` | **Deep Cobalt** `#1B4B80` | `#133760` | `#DDE3EC` | Warm Amber `#C27D38` (tint `#F1EAE5`), Normal Cobalt `#2563A6` sangat hemat | `#15181E` / `#2E333D` / `#5A606B` / `#858B96` | `#D6DAE2` / `#B8BFC9` |
-| **Sesi 3: Proposal Karol** | `#FAF9F5` / `#F5F4ED` / `#E8E6DC` | **Deep Pine** `#1E5244` | `#143B31` | `#E0E5E0` | Warm Ochre `#C7823B` (tint `#F4ECE0`), Normal Pine `#2B6E5C` sangat hemat | `#141413` / `#30302E` / `#5E5D59` / `#87867F` | `#DEDCD1` / `#C2C0B6` |
+| **Sesi 1: Capstone Utama** | #FAF9F5 / #F5F4ED / #E8E6DC | **Warm Ochre** #B87028 | #8C531B | #F2E9DD | Pine #1E5244 (Karol) & Cobalt #1B4B80 (Brian) **hanya** untuk membedakan 2 subsistem | #141413 / #30302E / #5E5D59 / #87867F | #DEDCD1 / #C2C0B6 |
+| **Sesi 2: Proposal Brian** | #F7F8FA / #F0F2F5 / #E3E6EC | **Deep Cobalt** #1B4B80 | #133760 | #DDE3EC | Warm Amber #C27D38 (tint #F1EAE5), Normal Cobalt #2563A6 sangat hemat | #15181E / #2E333D / #5A606B / #858B96 | #D6DAE2 / #B8BFC9 |
+| **Sesi 3: Proposal Karol** | #FAF9F5 / #F5F4ED / #E8E6DC | **Deep Pine** #1E5244 | #143B31 | #E0E5E0 | Warm Ochre #C7823B (tint #F4ECE0), Normal Pine #2B6E5C sangat hemat | #141413 / #30302E / #5E5D59 / #87867F | #DEDCD1 / #C2C0B6 |
 
-- **Aksen Negatif / Kontras (Lintas Semua Sesi):** **Deep Oxblood Crimson** `#9E3B3B` (deep `#7D2A2A`, tint 12% `#EFE2DF` / `#E9DFDF` di atas kanvas sejuk). Gunakan khusus untuk *bottleneck*, batas daya/anggaran, *gap* literatur, kegagalan *baseline*, dan tanda `✗`.
+- **Aksen Negatif / Kontras (Lintas Semua Sesi):** **Deep Oxblood Crimson** #9E3B3B (deep #7D2A2A, tint 12% #EFE2DF / #E9DFDF di atas kanvas sejuk). Gunakan khusus untuk *bottleneck*, batas daya/anggaran, *gap* literatur, kegagalan *baseline*, dan tanda `✗`.
 - **Aturan Dominansi:** *Secondary accent* hanya dipakai bila sebuah slide benar-benar harus membedakan beberapa kategori/objek/kelas. Sebagian besar komposisi harus didominasi oleh **kanvas netral + *muted ink* + *primary accent* sesi**.
 
 ### 1.2 Judul Resmi Verbatim (Wajib Sama Persis dengan Proposal)
@@ -81,8 +81,10 @@ Presentasi final memuat 3 sesi berurutan dalam satu berkas PPTX. Setiap sesi mem
   - **Brian:** kisi 4×4 *systolic/crossbar* FPGA (Deep Cobalt).
   - **Karol:** tangga 3 tingkat `L3 → L2 → L1` (Deep Pine).
 - **Blok *metadata* bawah (`y = 5.14"`–`6.40"`):**
-  - **Nama lengkap mahasiswa** dengan ***placeholder* pas foto lingkaran** (`0.82"` diameter, *fill* `card`, *outline* `primary`, teks `"Foto"`).
+  - **Nama lengkap mahasiswa** ditulis **2 baris** secara simetris (`Brian Albar` / `Hadian` dan `Karol Yangqian` / `Poetracahya`) pada *cover* tim maupun individu, dengan ***placeholder* pas foto lingkaran** (`0.82"` diameter, `y = 5.46"`, *fill* `card`, *outline* `primary`, teks `"Foto"`).
+  - **Jarak nama–NIM:** Sisakan celah vertikal yang tegas antara baris kedua nama (`y = 5.46"`) dan baris `NIM` (`y = 6.02"`).
   - **Nama lengkap pembimbing** beserta gelar resmi — **setiap nama wajib pada baris baru** (`\n`).
+  - **Distribusi kolom merata:** Jarak visual horizontal antar kolom **Penyusun / Anggota Tim**, **Pembimbing**, dan **Institusi** wajib seimbang di dalam lebar `12.0"` (1 penyusun: `x = 0.667"`, `4.95"`, `10.42"`; 2 penyusun: `x = 0.667"`, `6.72"`, `10.92"`).
   - **Institusi & tanggal terkunci:** `Teknik Informatika`, `STEI ITB`, **`Januari 2027`**.
 
 ### 3.3 *Progress Bar* Bawah (Hanya *Slide* Isi)
@@ -107,10 +109,20 @@ Presentasi final memuat 3 sesi berurutan dalam satu berkas PPTX. Setiap sesi mem
    - Garis *bus* konvergen harus diletakkan **di luar/di bawah *outline*** blok induk, bukan menimpa garis batas kotak.
 4. **Grafik Matplotlib (`plot_style.py`):**
    - Font **`Inter`**, sumbu atas/kanan/kiri dihilangkan (*despined*), *gridline* horizontal tipis saja.
-   - *Baseline* menggunakan arsir diagonal abu-abu (`#D1CFC5` / `#CFD4DC`).
+   - *Baseline* menggunakan arsir diagonal abu-abu (#D1CFC5 / #CFD4DC).
    - Label garis batas putus-putus (`Batas daya edge`, `Acuan statis`) **WAJIB diletakkan di margin kanan terbuka di luar batang** (dengan `xlim` diperlebar) — dilarang memotong batang atau angka.
    - Angka di atas batang yang dekat garis batas wajib diberi halo warna kanvas (`bbox`).
 5. **Tabel Hairline:** Tanpa garis vertikal, tanpa *zebra striping*, *header* tipis berwarna `card` dengan batas atas/bawah `border_strong`, dan baris metode usulan diberi tint `11–12%` *primary accent* serta garis atas/bawah `primary`.
+6. **Pola Alur Berpikir & Metodologi *Loop*:**
+   - Gunakan strip editorial 3 kolom *hairline* di bagian atas (**Latar Belakang**, **Masalah Utama** dalam aksen *Crimson*, dan **Tujuan Riset**) tanpa membungkusnya dalam kartu penuh.
+   - Diagram SVG kiri-ke-kanan bernomor `01`–`04` memakai *tint* 11–12% *primary* pada tahap target iterasi, *diamond* keputusan bertint *secondary accent*, dan **panah umpan balik putus-putus *Crimson*** yang dirutekan bersih **di bawah seluruh blok**.
+   - Label teks yang memotong garis umpan balik wajib memakai kotak *mask* sewarna latar kartu dengan *padding* kiri-kanan memadai (≥ `20 px`) agar garis tidak menempel pada huruf.
+7. **Konektor *Bottleneck* → Solusi:** Saat berpindah dari catatan negatif (*Crimson*) ke solusi (*primary*) pada kolom sintesis di samping grafik, gunakan **segitiga terbalik yang melebar dan pipih** (`w ≈ 72%` lebar kolom, `h ≈ 0.18"`), tanpa bayangan, *fill* *tint* 11% *primary*, *outline* `1.0 pt` *primary*, serta ruang napas vertikal ekstra di atas dan bawahnya.
+8. **Slide Persamaan Matematika:**
+   - Render via Matplotlib `mathtext` (*STIX*, 300 DPI) dengan *font* besar untuk proyektor (`20.5–23.5 pt`) dan warna latar menyatu persis dengan *fill* kartu (#F0F2F5 / #F5F4ED).
+   - Persamaan berindeks panjang wajib dipecah ke beberapa baris terpisah (mis. `(A.1)` menjadi 2 baris di atas `(A.2)`) agar subskrip/superskrip tetap besar dan proporsional.
+   - Penempatan PNG persamaan ke PPTX wajib memakai rasio aspek piksel asli (`PIL.Image.open`) agar tidak terdistorsi.
+   - Tata letak vertikal: kartu persamaan di atas, lalu tabel simbol 2 kolom *hairline* (kiri) + kotak *insight* *tint* 11% (kanan), berakhir aman minimal `0.50"` di atas *progress bar*.
 
 ---
 
@@ -121,5 +133,7 @@ Presentasi final memuat 3 sesi berurutan dalam satu berkas PPTX. Setiap sesi mem
 - [ ] Seluruh judul resmi sesi **verbatim** sesuai proposal, istilah Inggris *italic*.
 - [ ] Tidak ada *progress bar* pada *slide* judul; tidak ada teks mepet di atas *progress bar* pada *slide* isi.
 - [ ] Seluruh *kicker* memakai `Inter` **non-*italic*** dengan pemisah **dash (`-`)**.
-- [ ] Pas foto lingkaran, nama lengkap 1 per baris, dan tanggal **`Januari 2027`** terpasang rapi di ketiga *cover*.
+- [ ] Nama mahasiswa 2 baris simetris, jarak nama–NIM tegas, distribusi kolom *metadata* merata, pas foto lingkaran, dan tanggal **`Januari 2027`** terpasang rapi di ketiga *cover*.
+- [ ] Penomoran `Gambar 1`, `Gambar 2`, dst. berjalan kontinu lintas seluruh sesi dalam satu berkas PPTX.
+- [ ] Kode warna hex di `DESIGN.md` ditulis tanpa *backtick* agar pratinjau warna *inline* VS Code tetap aktif.
 - [ ] Ekspor PDF via PowerPoint COM → `pdftoppm` PNG → inspeksi visual *zero overlap*, *zero clipping*, dan panah eksplisit.

@@ -19,6 +19,7 @@ def _render_eq_png(
     *,
     figsize: tuple[float, float],
     facecolor: str,
+    ys: list[float] | None = None,
 ) -> Path:
     mpl.rcParams["mathtext.fontset"] = "stix"
     mpl.rcParams["font.family"] = "STIXGeneral"
@@ -30,7 +31,15 @@ def _render_eq_png(
     ax.axis("off")
 
     n = len(lines)
-    ys = [0.68, 0.30] if n == 2 else [0.50]
+    if ys is None:
+        if n == 1:
+            ys = [0.50]
+        elif n == 2:
+            ys = [0.69, 0.28]
+        elif n == 3:
+            ys = [0.80, 0.51, 0.19]
+        else:
+            ys = [0.50] * n
     for (tex, fsize, color), y in zip(lines, ys):
         ax.text(0.5, y, tex, fontsize=fsize, color=color, ha="center", va="center")
 
@@ -44,41 +53,50 @@ def build_equation_assets() -> dict[str, Path]:
     res = {}
 
     # Session 2: Brian — Discrete-time LIF neuron + reset-by-subtraction & synaptic current
+    # Larger, high-legibility sizing for seminar projectors with balanced margins
     res["eq_brian"] = _render_eq_png(
         OUT_DIR / "eq_brian_lif.png",
         [
             (
                 r"$u_t^{-} = \beta u_{t-1} + I_t, \qquad s_t = H\!\left(u_t^{-} - v_{\mathrm{th}}\right), \qquad u_t = u_t^{-} - s_t v_{\mathrm{th}}$",
-                19.5,
+                23.5,
                 "#15181E",
             ),
             (
                 r"$I_t = \sum_j W_{ij}\, s_{j,t} \qquad \mathrm{dengan} \quad s_{j,t} \in \{0, 1\}$",
-                17.0,
+                21.0,
                 "#1B4B80",
             ),
         ],
-        figsize=(10.8, 1.80),
+        figsize=(10.6, 1.90),
         facecolor="#F0F2F5",
+        ys=[0.69, 0.27],
     )
 
-    # Session 3: Karol — H-JEPA compositional encoding & teacher-forced prediction loss (Lampiran A.1)
+    # Session 3: Karol — H-JEPA compositional encoding (split cleanly into 2 lines)
+    # & teacher-forced prediction loss so long indices stay large and proportional
     res["eq_karol"] = _render_eq_png(
         OUT_DIR / "eq_karol_hjepa.png",
         [
             (
-                r"$z_t^{(\ell)} = E^{(\ell)}\!\left(z_{t\cdot s_\ell :\, t\cdot s_\ell + w_\ell}^{(\ell-1)}\right), \qquad a_t^{(\ell)} = A^{(\ell)}\!\left(a_{t\cdot s_\ell + w_\ell - 1 :\, (t+1)\cdot s_\ell + w_\ell - 1}^{(\ell-1)}\right)$",
-                16.2,
+                r"$z_t^{(\ell)} = E^{(\ell)}\!\left(z_{t\cdot s_\ell :\, t\cdot s_\ell + w_\ell}^{(\ell-1)}\right)$",
+                20.5,
+                "#141413",
+            ),
+            (
+                r"$a_t^{(\ell)} = A^{(\ell)}\!\left(a_{t\cdot s_\ell + w_\ell - 1 :\, (t+1)\cdot s_\ell + w_\ell - 1}^{(\ell-1)}\right)$",
+                20.5,
                 "#141413",
             ),
             (
                 r"$\mathcal{L}_{\mathrm{pred}}^{(\ell)} = \frac{1}{c_\ell}\sum_{\tau=1}^{c_\ell} \left\|\, F^{(\ell)}\!\left(z_{<\tau}^{(\ell)},\, a_{<\tau}^{(\ell)}\right) - z_{\tau+1}^{(\ell)} \,\right\|_2^2$",
-                18.5,
+                21.0,
                 "#1E5244",
             ),
         ],
-        figsize=(10.8, 1.95),
+        figsize=(10.6, 2.35),
         facecolor="#F5F4ED",
+        ys=[0.81, 0.53, 0.19],
     )
     return res
 

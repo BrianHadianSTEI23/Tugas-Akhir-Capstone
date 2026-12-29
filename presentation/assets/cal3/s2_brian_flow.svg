@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="2400" height="660">
+      <defs>
+        <marker id="fb_b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1B4B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="fb_r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#9E3B3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="fb_a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#C27D38" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <style>
+          .n { font-family: Inter, Arial, sans-serif; font-weight: 700; fill: #133760; }
+          .b { font-family: Inter, Arial, sans-serif; font-weight: 700; fill: #15181E; }
+          .s { font-family: Inter, Arial, sans-serif; font-weight: 400; fill: #5A606B; }
+          .it { font-family: Georgia, serif; font-style: italic; }
+        </style>
+      </defs>
+      <rect width="1200" height="330" fill="#F0F2F5" stroke="#D6DAE2" stroke-width="1.2"/>
+
+      <!-- Outer Subtle Header Label -->
+      <text x="38" y="34" class="it" font-size="14" fill="#5A606B">Alur Iteratif Ko-Desain Hibrida ANN–SNN</text>
+      <line x1="38" y1="46" x2="1162" y2="46" stroke="#D6DAE2" stroke-width="1"/>
+
+      <!-- Step 01 -->
+      <rect x="38" y="82" width="196" height="148" fill="#F7F8FA" stroke="#B8BFC9" stroke-width="1.25"/>
+      <text x="56" y="108" class="n" font-size="12">01</text>
+      <text x="56" y="136" class="b" font-size="16">Profiling Model</text>
+      <text x="56" y="160" class="s" font-size="12.5">Analisis FLOPs, memori,</text>
+      <text x="56" y="178" class="s" font-size="12.5">dan sensitivitas tiap</text>
+      <text x="56" y="196" class="s" font-size="12.5">modul H-JEPA (L1–L3)</text>
+
+      <!-- Arrow 01 -> 02 -->
+      <line x1="234" y1="156" x2="268" y2="156" stroke="#1B4B80" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Step 02 (Primary highlight: target of feedback loop) -->
+      <rect x="272" y="82" width="204" height="148" fill="#DFE5ED" stroke="#1B4B80" stroke-width="1.6"/>
+      <text x="290" y="108" class="n" font-size="12">02</text>
+      <text x="290" y="136" class="b" font-size="16" fill="#133760">Alokasi ANN–SNN</text>
+      <text x="290" y="160" class="s" font-size="12.5">Pemilihan cabang padat</text>
+      <text x="290" y="178" class="s" font-size="12.5">vs. jarang, kuantisasi</text>
+      <text x="290" y="196" class="s" font-size="12.5">INT8, dan nilai ambang v<tspan dy="3" font-size="9.5">th</tspan><tspan dy="-3"/></text>
+
+      <!-- Arrow 02 -> 03 -->
+      <line x1="476" y1="156" x2="510" y2="156" stroke="#1B4B80" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Step 03 -->
+      <rect x="514" y="82" width="196" height="148" fill="#F7F8FA" stroke="#B8BFC9" stroke-width="1.25"/>
+      <text x="532" y="108" class="n" font-size="12">03</text>
+      <text x="532" y="136" class="b" font-size="16">Sintesis RTL</text>
+      <text x="532" y="160" class="s" font-size="12.5">Datapath spike-aware,</text>
+      <text x="532" y="178" class="s" font-size="12.5">buffer BRAM/URAM,</text>
+      <text x="532" y="196" class="s" font-size="12.5">dan pipeline AXI PS–PL</text>
+
+      <!-- Arrow 03 -> Gate -->
+      <line x1="710" y1="156" x2="746" y2="156" stroke="#1B4B80" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Decision Gate (clean rotated square / diamond in subtle Warm Amber tint) -->
+      <polygon points="834,78 920,156 834,234 748,156" fill="#F1EAE5" stroke="#C27D38" stroke-width="1.5"/>
+      <text x="834" y="144" text-anchor="middle" class="b" font-size="13.5" fill="#15181E">Daya, Latensi,</text>
+      <text x="834" y="163" text-anchor="middle" class="b" font-size="13.5" fill="#15181E">&amp; MSE</text>
+      <text x="834" y="182" text-anchor="middle" class="s" font-size="12" fill="#2E333D">memenuhi target?</text>
+
+      <!-- Arrow Gate -> 04 (Ya) -->
+      <line x1="920" y1="156" x2="964" y2="156" stroke="#1B4B80" stroke-width="1.8" marker-end="url(#fb_b)"/>
+      <text x="942" y="144" text-anchor="middle" class="n" font-size="11.5">Ya</text>
+
+      <!-- Step 04 (Output / Terminal) -->
+      <rect x="968" y="96" width="194" height="120" fill="#FFFFFF" stroke="#133760" stroke-width="1.5"/>
+      <text x="986" y="122" class="n" font-size="12">04</text>
+      <text x="986" y="150" class="b" font-size="16">Validasi KR260</text>
+      <text x="986" y="174" class="s" font-size="12.5">Pengukuran daya riil</text>
+      <text x="986" y="192" class="s" font-size="12.5">&amp; uji kalang tertutup</text>
+
+      <!-- Feedback Loop (Tidak -> back to Step 02, cleanly below ALL nodes!) -->
+      <path d="M 834 234 L 834 286 L 374 286 L 374 234" fill="none" stroke="#9E3B3B" stroke-width="1.65" stroke-dasharray="6,4" marker-end="url(#fb_r)"/>
+      <rect x="478" y="271" width="262" height="28" fill="#F0F2F5"/>
+      <text x="609" y="290" text-anchor="middle" class="s" font-size="12.5" style="fill:#7D2A2A;font-weight:600;">Tidak: kalibrasi ulang rasio &amp; bitwidth</text>
+    </svg>

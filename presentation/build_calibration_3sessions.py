@@ -20,6 +20,7 @@ from pathlib import Path
 import sys
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -40,7 +41,7 @@ import theme as T
 
 OUT_DIR = ROOT / "output"
 ASSET_DIR = ROOT / "assets" / "cal3"
-OUT_PPTX = OUT_DIR / "calibration_3sessions_14slides.pptx"
+OUT_PPTX = OUT_DIR / "calibration_3sessions_15slides.pptx"
 
 
 def _tint(fg: str, bg: str, a: float = 0.12) -> str:
@@ -492,6 +493,89 @@ def build_assets() -> dict[str, Path]:
     sp = ASSET_DIR / "s2_brian_fpga_arch.svg"; pp = ASSET_DIR / "s2_brian_fpga_arch.png"
     sp.write_text(br_svg, encoding="utf-8"); render_svg_to_png(sp, pp, 2400, 852); out["brian_arch"] = pp
 
+    # ----- FLOW SVG: Brian (Editorial methodology pipeline + closed-loop tuning feedback) -----
+    bf_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="2400" height="660">
+      <defs>
+        <marker id="fb_b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="{pb['primary']}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="fb_r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="{pb['crimson']}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="fb_a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="{pb['sec_a']}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <style>
+          .n {{ font-family: Inter, Arial, sans-serif; font-weight: 700; fill: {pb['primary_deep']}; }}
+          .b {{ font-family: Inter, Arial, sans-serif; font-weight: 700; fill: {pb['ink']}; }}
+          .s {{ font-family: Inter, Arial, sans-serif; font-weight: 400; fill: {pb['muted']}; }}
+          .it {{ font-family: Georgia, serif; font-style: italic; }}
+        </style>
+      </defs>
+      <rect width="1200" height="330" fill="{pb['card']}" stroke="{pb['border']}" stroke-width="1.2"/>
+
+      <!-- Outer Subtle Header Label -->
+      <text x="38" y="34" class="it" font-size="14" fill="{pb['muted']}">Alur Iteratif Ko-Desain Hibrida ANN–SNN</text>
+      <line x1="38" y1="46" x2="1162" y2="46" stroke="{pb['border']}" stroke-width="1"/>
+
+      <!-- Step 01 -->
+      <rect x="38" y="82" width="196" height="148" fill="{pb['canvas']}" stroke="{pb['border_strong']}" stroke-width="1.25"/>
+      <text x="56" y="108" class="n" font-size="12">01</text>
+      <text x="56" y="136" class="b" font-size="16">Profiling Model</text>
+      <text x="56" y="160" class="s" font-size="12.5">Analisis FLOPs, memori,</text>
+      <text x="56" y="178" class="s" font-size="12.5">dan sensitivitas tiap</text>
+      <text x="56" y="196" class="s" font-size="12.5">modul H-JEPA (L1–L3)</text>
+
+      <!-- Arrow 01 -> 02 -->
+      <line x1="234" y1="156" x2="268" y2="156" stroke="{pb['primary']}" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Step 02 (Primary highlight: target of feedback loop) -->
+      <rect x="272" y="82" width="204" height="148" fill="{pb['primary_tint']}" stroke="{pb['primary']}" stroke-width="1.6"/>
+      <text x="290" y="108" class="n" font-size="12">02</text>
+      <text x="290" y="136" class="b" font-size="16" fill="{pb['primary_deep']}">Alokasi ANN–SNN</text>
+      <text x="290" y="160" class="s" font-size="12.5">Pemilihan cabang padat</text>
+      <text x="290" y="178" class="s" font-size="12.5">vs. jarang, kuantisasi</text>
+      <text x="290" y="196" class="s" font-size="12.5">INT8, dan nilai ambang v<tspan dy="3" font-size="9.5">th</tspan><tspan dy="-3"/></text>
+
+      <!-- Arrow 02 -> 03 -->
+      <line x1="476" y1="156" x2="510" y2="156" stroke="{pb['primary']}" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Step 03 -->
+      <rect x="514" y="82" width="196" height="148" fill="{pb['canvas']}" stroke="{pb['border_strong']}" stroke-width="1.25"/>
+      <text x="532" y="108" class="n" font-size="12">03</text>
+      <text x="532" y="136" class="b" font-size="16">Sintesis RTL</text>
+      <text x="532" y="160" class="s" font-size="12.5">Datapath spike-aware,</text>
+      <text x="532" y="178" class="s" font-size="12.5">buffer BRAM/URAM,</text>
+      <text x="532" y="196" class="s" font-size="12.5">dan pipeline AXI PS–PL</text>
+
+      <!-- Arrow 03 -> Gate -->
+      <line x1="710" y1="156" x2="746" y2="156" stroke="{pb['primary']}" stroke-width="1.8" marker-end="url(#fb_b)"/>
+
+      <!-- Decision Gate (clean rotated square / diamond in subtle Warm Amber tint) -->
+      <polygon points="834,78 920,156 834,234 748,156" fill="{pb['sec_a_tint']}" stroke="{pb['sec_a']}" stroke-width="1.5"/>
+      <text x="834" y="144" text-anchor="middle" class="b" font-size="13.5" fill="{pb['ink']}">Daya, Latensi,</text>
+      <text x="834" y="163" text-anchor="middle" class="b" font-size="13.5" fill="{pb['ink']}">&amp; MSE</text>
+      <text x="834" y="182" text-anchor="middle" class="s" font-size="12" fill="{pb['ink2']}">memenuhi target?</text>
+
+      <!-- Arrow Gate -> 04 (Ya) -->
+      <line x1="920" y1="156" x2="964" y2="156" stroke="{pb['primary']}" stroke-width="1.8" marker-end="url(#fb_b)"/>
+      <text x="942" y="144" text-anchor="middle" class="n" font-size="11.5">Ya</text>
+
+      <!-- Step 04 (Output / Terminal) -->
+      <rect x="968" y="96" width="194" height="120" fill="{pb['white']}" stroke="{pb['primary_deep']}" stroke-width="1.5"/>
+      <text x="986" y="122" class="n" font-size="12">04</text>
+      <text x="986" y="150" class="b" font-size="16">Validasi KR260</text>
+      <text x="986" y="174" class="s" font-size="12.5">Pengukuran daya riil</text>
+      <text x="986" y="192" class="s" font-size="12.5">&amp; uji kalang tertutup</text>
+
+      <!-- Feedback Loop (Tidak -> back to Step 02, cleanly below ALL nodes!) -->
+      <path d="M 834 234 L 834 286 L 374 286 L 374 234" fill="none" stroke="{pb['crimson']}" stroke-width="1.65" stroke-dasharray="6,4" marker-end="url(#fb_r)"/>
+      <rect x="478" y="271" width="262" height="28" fill="{pb['card']}"/>
+      <text x="609" y="290" text-anchor="middle" class="s" font-size="12.5" style="fill:{pb['crimson_deep']};font-weight:600;">Tidak: kalibrasi ulang rasio &amp; bitwidth</text>
+    </svg>"""
+    sp = ASSET_DIR / "s2_brian_flow.svg"; pp = ASSET_DIR / "s2_brian_flow.png"
+    sp.write_text(bf_svg, encoding="utf-8"); render_svg_to_png(sp, pp, 2400, 660); out["brian_flow"] = pp
+
     # ----- ARCH SVG 3: Karol (Clean explicit orthogonal routing, Deep Pine dominant) -----
     kr_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 426" width="2400" height="852">
       <defs>
@@ -658,26 +742,26 @@ def build_cover(prs, p, *, motif_png, kicker, title_segs, subtitle_segs, student
     stu_label = "Anggota Tim" if len(students) > 1 else "Penyusun"
     add_text(s, T.MARGIN_LEFT_IN, 5.14, 5.0, 0.24, stu_label, font="sans", size=11.0, italic=False, color=p["muted"])
     sx = T.MARGIN_LEFT_IN
-    col_step = 3.15 if len(students) > 1 else 4.20
+    col_step = 2.85 if len(students) > 1 else 3.60
     for idx, (full_name, nim) in enumerate(students):
         cx = sx + idx * col_step
-        # Circular pas foto placeholder
-        ph = add_oval(s, cx, 5.50, 0.82, 0.82, p["card"], p["primary"], 1.15)
-        add_text(s, cx, 5.50, 0.82, 0.82, "Foto", font="sans", size=10.5, color=p["muted"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        add_text(s, cx + 0.98, 5.58, col_step - 1.10, 0.42, full_name, font="sans", size=12.2, bold=True, color=p["ink"], ls=1.18)
-        add_text(s, cx + 0.98, 6.02, col_step - 1.10, 0.26, f"NIM {nim}", font="sans", size=11.5, color=p["muted"])
+        # Circular pas foto placeholder centered vertically with 2-line name + NIM
+        add_oval(s, cx, 5.46, 0.82, 0.82, p["card"], p["primary"], 1.15)
+        add_text(s, cx, 5.46, 0.82, 0.82, "Foto", font="sans", size=10.5, color=p["muted"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        add_text(s, cx + 0.98, 5.46, col_step - 1.12, 0.48, full_name, font="sans", size=12.0, bold=True, color=p["ink"], ls=1.18)
+        add_text(s, cx + 0.98, 6.02, col_step - 1.12, 0.24, f"NIM {nim}", font="sans", size=11.5, color=p["muted"])
 
-    # Middle: Advisors (full names, ONE per line)
-    ax_left = 7.05 if len(students) > 1 else 5.55
-    aw = 3.55 if len(students) > 1 else 4.35
+    # Middle: Advisors (full names, ONE per line) — visually balanced horizontal spacing
+    ax_left = 6.72 if len(students) > 1 else 4.95
+    aw = 3.65 if len(students) > 1 else 3.95
     add_text(s, ax_left, 5.14, aw, 0.24, "Pembimbing", font="sans", size=11.0, italic=False, color=p["muted"])
-    add_text(s, ax_left, 5.48, aw, 1.10, "\n".join(advisors), font="sans", size=11.8, bold=True, color=p["ink2"], ls=1.35)
+    add_text(s, ax_left, 5.46, aw, 1.10, "\n".join(advisors), font="sans", size=11.8, bold=True, color=p["ink2"], ls=1.35)
 
-    # Right: Institution & Date (Januari 2027)
-    ix_left = 10.72 if len(students) > 1 else 10.12
+    # Right: Institution & Date (Januari 2027) — equal gap to Pembimbing
+    ix_left = 10.92 if len(students) > 1 else 10.42
     iw = T.SLIDE_W_IN - T.MARGIN_RIGHT_IN - ix_left
     add_text(s, ix_left, 5.14, iw, 0.24, "Institusi", font="sans", size=11.0, italic=False, color=p["muted"])
-    add_text(s, ix_left, 5.48, iw, 0.80, institution, font="sans", size=11.8, bold=True, color=p["ink2"], ls=1.35)
+    add_text(s, ix_left, 5.46, iw, 0.80, institution, font="sans", size=11.8, bold=True, color=p["ink2"], ls=1.35)
 
 
 def build_arch(prs, p, *, slide_num, total, active_seg_idx, kicker, title, img_path, fig_lbl, caption):
@@ -689,7 +773,7 @@ def build_arch(prs, p, *, slide_num, total, active_seg_idx, kicker, title, img_p
     add_session_footer(s, p, slide_num, total, active_seg_idx=active_seg_idx)
 
 
-def build_editorial_chart(prs, p, *, slide_num, total, active_seg_idx, kicker, title, chart_path, lead_quote, notes):
+def build_editorial_chart(prs, p, *, slide_num, total, active_seg_idx, kicker, title, chart_path, lead_quote, notes, flow_triangle=False):
     s = prs.slides.add_slide(prs.slide_layouts[6]); set_bg(s, p["canvas"])
     add_header(s, p, kicker, title)
     s.shapes.add_picture(str(chart_path), Inches(T.MARGIN_LEFT_IN), Inches(1.74), width=Inches(7.65))
@@ -700,11 +784,29 @@ def build_editorial_chart(prs, p, *, slide_num, total, active_seg_idx, kicker, t
     add_rect(s, sx, 3.56, sw, 0.011, p["border"], None)
 
     yc = 3.80
-    for tag, body, is_neg in notes:
+    for idx, (tag, body, is_neg) in enumerate(notes):
         tc = p["crimson_deep"] if is_neg else p["primary_deep"]
         add_text(s, sx, yc, sw, 0.24, tag, font="sans", size=12.0, bold=True, color=tc)
         add_rich(s, sx, yc + 0.26, sw, 0.86, body, font="sans", size=14.0, color=p["ink2"], ls=1.28)
-        yc += 1.24
+        if flow_triangle and idx == 0 and len(notes) > 1:
+            # Wide, flat inverted triangle pointing from bottleneck to solution
+            tw, th = sw * 0.72, 0.18
+            tri = s.shapes.add_shape(
+                MSO_SHAPE.ISOSCELES_TRIANGLE,
+                Inches(sx + (sw - tw) / 2),
+                Inches(yc + 0.96),
+                Inches(tw),
+                Inches(th),
+            )
+            tri.rotation = 180
+            tri.fill.solid()
+            tri.fill.fore_color.rgb = rgb(p["primary_tint"])
+            tri.line.color.rgb = rgb(p["primary"])
+            tri.line.width = Pt(1.0)
+            no_shadow(tri)
+            yc += 1.40
+        else:
+            yc += 1.24
 
     add_session_footer(s, p, slide_num, total, active_seg_idx=active_seg_idx)
 
@@ -756,25 +858,59 @@ def build_table_slide(prs, p, *, slide_num, total, active_seg_idx, kicker, title
     add_session_footer(s, p, slide_num, total, active_seg_idx=active_seg_idx)
 
 
+def build_flow_slide(prs, p, *, slide_num, total, active_seg_idx, kicker, title, pillars, flow_png, fig_lbl, caption):
+    """Editorial thinking-flow slide: top Latar Belakang-Masalah-Tujuan strip + SVG loop diagram."""
+    s = prs.slides.add_slide(prs.slide_layouts[6]); set_bg(s, p["canvas"])
+    add_header(s, p, kicker, title, title_size=23.5)
+
+    # Top 3-column hairline editorial framing (no cookie-cutter card boxes!)
+    top_y = 1.54
+    col_gap = 0.42
+    cw = (T.CONTENT_W_IN - 2 * col_gap) / 3.0
+    for i, (label, text, is_neg) in enumerate(pillars):
+        cx = T.MARGIN_LEFT_IN + i * (cw + col_gap)
+        accent = p["crimson"] if is_neg else p["primary"]
+        lbl_col = p["crimson_deep"] if is_neg else p["primary_deep"]
+        add_rect(s, cx, top_y, cw, 0.025, accent, None)
+        add_text(s, cx, top_y + 0.10, cw, 0.24, label, font="serif", size=12.5, italic=True, color=lbl_col)
+        add_rich(s, cx, top_y + 0.36, cw, 0.68, text, font="sans", size=12.8, color=p["ink2"], ls=1.24)
+
+    # Main methodology flow SVG (12.0" x 3.30")
+    s.shapes.add_picture(str(flow_png), Inches(T.MARGIN_LEFT_IN), Inches(2.74), width=Inches(12.0), height=Inches(3.30))
+
+    add_text(s, T.MARGIN_LEFT_IN, 6.18, 1.25, 0.32, fig_lbl, font="serif", size=13.0, italic=True, color=p["primary_deep"])
+    add_text(s, T.MARGIN_LEFT_IN + 1.28, 6.18, T.CONTENT_W_IN - 1.28, 0.38, caption, font="sans", size=12.8, color=p["muted"], ls=1.20)
+    add_session_footer(s, p, slide_num, total, active_seg_idx=active_seg_idx)
+
+
 def build_equation_slide(prs, p, *, slide_num, total, active_seg_idx, kicker, title, eq_png, eq_h_in, eq_label, symbols, insight_title, insight_body):
     s = prs.slides.add_slide(prs.slide_layouts[6]); set_bg(s, p["canvas"])
     add_header(s, p, kicker, title, title_size=23.5)
 
-    # Compact flat equation card (leaves ample room below above y=6.86 progress bar)
-    card_top = 1.52
-    card_h = eq_h_in + 0.44
+    # Larger proportional equation card using actual PNG aspect ratio
+    card_top = 1.50
+    card_h = eq_h_in + 0.38
     add_rect(s, T.MARGIN_LEFT_IN, card_top, T.CONTENT_W_IN, card_h, p["card"], p["border_strong"], 1.0)
-    add_text(s, T.MARGIN_LEFT_IN + 0.26, card_top + 0.12, 8.5, 0.22, eq_label,
+    add_text(s, T.MARGIN_LEFT_IN + 0.24, card_top + 0.11, 10.5, 0.22, eq_label,
              font="sans", size=11.0, bold=True, color=p["primary_deep"])
 
-    eq_w = eq_h_in * (10.80 / 1.85)  # preserve natural aspect ratio cleanly
+    with Image.open(eq_png) as im:
+        iw_px, ih_px = im.size
+    aspect = iw_px / ih_px
+    eq_h = eq_h_in
+    eq_w = eq_h * aspect
+    max_eq_w = T.CONTENT_W_IN - 0.50
+    if eq_w > max_eq_w:
+        eq_w = max_eq_w
+        eq_h = eq_w / aspect
     eq_left = T.MARGIN_LEFT_IN + (T.CONTENT_W_IN - eq_w) / 2
-    s.shapes.add_picture(str(eq_png), Inches(eq_left), Inches(card_top + 0.36), width=Inches(eq_w), height=Inches(eq_h_in))
+    eq_top = card_top + 0.32 + (eq_h_in - eq_h) / 2
+    s.shapes.add_picture(str(eq_png), Inches(eq_left), Inches(eq_top), width=Inches(eq_w), height=Inches(eq_h))
 
-    # Bottom asymmetric split ending cleanly around y=6.28 (0.58" above progress bar!)
-    sym_top = card_top + card_h + 0.24
+    # Bottom asymmetric split ending cleanly well above y=6.86 progress bar
+    sym_top = card_top + card_h + 0.20
     sym_w = 7.75
-    row_h = [0.40] + [0.42] * len(symbols)
+    row_h = [0.36] + [0.39] * len(symbols)
     ts = s.shapes.add_table(1 + len(symbols), 2, Inches(T.MARGIN_LEFT_IN), Inches(sym_top), Inches(sym_w), Inches(sum(row_h)))
     tbl = ts.table; clear_table_style(tbl)
     tbl.columns[0].width = Inches(1.80)
@@ -785,10 +921,10 @@ def build_equation_slide(prs, p, *, slide_num, total, active_seg_idx, kicker, ti
         c = tbl.cell(0, ci)
         c.fill.solid(); c.fill.fore_color.rgb = rgb(p["card"])
         c.vertical_anchor = MSO_ANCHOR.MIDDLE
-        c.margin_left = Inches(0.14); c.margin_top = Inches(0.03); c.margin_bottom = Inches(0.03)
+        c.margin_left = Inches(0.14); c.margin_top = Inches(0.02); c.margin_bottom = Inches(0.02)
         set_cell_borders(c, top=(p["border_strong"], 1.1), bottom=(p["border_strong"], 1.1))
         pg = c.text_frame.paragraphs[0]
-        r = pg.add_run(); r.text = h; r.font.name = T.FONTS["sans"]; r.font.size = Pt(12.2); r.font.bold = True; r.font.color.rgb = rgb(p["ink"])
+        r = pg.add_run(); r.text = h; r.font.name = T.FONTS["sans"]; r.font.size = Pt(12.0); r.font.bold = True; r.font.color.rgb = rgb(p["ink"])
 
     for r_i, (sym, desc) in enumerate(symbols):
         ri = r_i + 1
@@ -796,22 +932,22 @@ def build_equation_slide(prs, p, *, slide_num, total, active_seg_idx, kicker, ti
             c = tbl.cell(ri, ci)
             c.fill.solid(); c.fill.fore_color.rgb = rgb(p["canvas"])
             c.vertical_anchor = MSO_ANCHOR.MIDDLE
-            c.margin_left = Inches(0.14); c.margin_top = Inches(0.03); c.margin_bottom = Inches(0.03)
+            c.margin_left = Inches(0.14); c.margin_top = Inches(0.02); c.margin_bottom = Inches(0.02)
             set_cell_borders(c, bottom=(p["border"], 0.8))
             pg = c.text_frame.paragraphs[0]
             r = pg.add_run(); r.text = val
             if ci == 0:
-                r.font.name = T.FONTS["serif"]; r.font.italic = True; r.font.size = Pt(13.0); r.font.color.rgb = rgb(p["primary_deep"])
+                r.font.name = T.FONTS["serif"]; r.font.italic = True; r.font.size = Pt(12.8); r.font.color.rgb = rgb(p["primary_deep"])
             else:
-                r.font.name = T.FONTS["sans"]; r.font.size = Pt(12.2); r.font.color.rgb = rgb(p["ink2"])
+                r.font.name = T.FONTS["sans"]; r.font.size = Pt(12.0); r.font.color.rgb = rgb(p["ink2"])
 
     # Right insight box (11% primary tint, fits cleanly inside box height)
     ix = T.MARGIN_LEFT_IN + sym_w + 0.35
     iw = T.CONTENT_W_IN - sym_w - 0.35
     ih = sum(row_h)
     add_rect(s, ix, sym_top, iw, ih, p["primary_tint"], p["primary"], 1.1)
-    add_text(s, ix + 0.24, sym_top + 0.20, iw - 0.48, 0.26, insight_title, font="sans", size=12.0, bold=True, color=p["primary_deep"])
-    add_rich(s, ix + 0.24, sym_top + 0.54, iw - 0.48, ih - 0.70, insight_body, font="serif", size=12.2, color=p["ink"], ls=1.30)
+    add_text(s, ix + 0.24, sym_top + 0.18, iw - 0.48, 0.24, insight_title, font="sans", size=12.0, bold=True, color=p["primary_deep"])
+    add_rich(s, ix + 0.24, sym_top + 0.50, iw - 0.48, ih - 0.64, insight_body, font="serif", size=12.0, color=p["ink"], ls=1.28)
 
     add_session_footer(s, p, slide_num, total, active_seg_idx=active_seg_idx)
 
@@ -822,7 +958,7 @@ def main() -> Path:
     prs = Presentation()
     prs.slide_width = T.SLIDE_WIDTH
     prs.slide_height = T.SLIDE_HEIGHT
-    total = 14
+    total = 15
 
     # ==================== SESI 1: CAPSTONE UTAMA ====================
     pc = SESSIONS["capstone"]
@@ -838,8 +974,8 @@ def main() -> Path:
             ("Integrasi perencanaan navigasi tanpa peta (Hiwonder JetAuto) dan akselerator FPGA hibrida ANN–SNN (AMD Kria KR260).", {}),
         ],
         students=[
-            ("Brian Albar Hadian", "13523048"),
-            ("Karol Yangqian Poetracahya", "13523093"),
+            ("Brian Albar\nHadian", "13523048"),
+            ("Karol Yangqian\nPoetracahya", "13523093"),
         ],
         advisors=[
             "Ir. Robithoh Annur, S.T., M.Eng., Ph.D.",
@@ -902,7 +1038,7 @@ def main() -> Path:
             (", serta sintesis PS–PL pada AMD Kria KR260.", {}),
         ],
         students=[
-            ("Brian Albar Hadian", "13523048"),
+            ("Brian Albar\nHadian", "13523048"),
         ],
         advisors=[
             "Ir. Robithoh Annur, S.T., M.Eng., Ph.D.",
@@ -931,6 +1067,7 @@ def main() -> Path:
             ("Bottleneck SNN penuh", [("Penyimpanan potensial membran meningkatkan beban transfer eksternal.", {})], True),
             ("Alokasi selektif", [("Core ANN menjaga akurasi kontinu; SNN mempercepat cabang jarang.", {})], False),
         ],
+        flow_triangle=True,
     )
     build_table_slide(
         prs, pb, slide_num=8, total=total, active_seg_idx=3,
@@ -952,7 +1089,7 @@ def main() -> Path:
         prs, pb, slide_num=9, total=total, active_seg_idx=2,
         kicker="Sesi 2 - Formulasi neuron spiking LIF (II.6)",
         title="Model LIF mengubah MAC padat menjadi komputasi berbasis spike",
-        eq_png=eq_assets["eq_brian"], eq_h_in=1.52,
+        eq_png=eq_assets["eq_brian"], eq_h_in=1.74,
         eq_label="Dinamika waktu diskret LIF dengan reset by subtraction",
         symbols=[
             ("uₜ, uₜ⁻", "Potensial membran sesudah dan sebelum penembakan spike."),
@@ -969,6 +1106,18 @@ def main() -> Path:
             ("biner, perkalian berubah menjadi penjumlahan bersyarat pada ", {}),
             ("datapath spike-aware.", {"italic": True}),
         ],
+    )
+    build_flow_slide(
+        prs, pb, slide_num=10, total=total, active_seg_idx=2,
+        kicker="Sesi 2 - Alur berpikir dan metodologi ko-desain",
+        title="Iterasi tertutup menyelaraskan alokasi ANN–SNN terhadap batas KR260",
+        pillars=[
+            ("Latar Belakang", [("Model H-JEPA menuntut komputasi ", {}), ("real-time ", {"italic": True}), ("pada daya ", {}), ("edge ", {"italic": True}), ("yang sangat terbatas.", {})], False),
+            ("Masalah Utama", [("SNN penuh memicu beban transfer DDR4 dan menurunkan akurasi prediksi.", {})], True),
+            ("Tujuan Riset", [("Mencari alokasi hibrida optimal yang memenuhi target daya, latensi, dan MSE.", {})], False),
+        ],
+        flow_png=assets["brian_flow"], fig_lbl="Gambar 3",
+        caption="Umpan balik putus-putus Crimson menandai kalibrasi ulang rasio ANN–SNN serta kuantisasi bila kendala daya, latensi, atau MSE belum terpenuhi.",
     )
 
     # ==================== SESI 3: PROPOSAL KAROL ====================
@@ -991,7 +1140,7 @@ def main() -> Path:
             (", dan ", {}), ("persistence-gated residual reuse", {"italic": True}), (".", {}),
         ],
         students=[
-            ("Karol Yangqian Poetracahya", "13523093"),
+            ("Karol Yangqian\nPoetracahya", "13523093"),
         ],
         advisors=[
             "Ir. Robithoh Annur, S.T., M.Eng., Ph.D.",
@@ -1000,14 +1149,14 @@ def main() -> Path:
         institution="Teknik Informatika\nSTEI ITB\nJanuari 2027",
     )
     build_arch(
-        prs, pk, slide_num=11, total=total, active_seg_idx=2,
+        prs, pk, slide_num=12, total=total, active_seg_idx=2,
         kicker="Sesi 3 - Arsitektur H-JEPA dan residual reuse",
         title="H-JEPA tiga tingkat memadukan abstraksi global dan kendali 10 Hz",
-        img_path=assets["karol_arch"], fig_lbl="Gambar 3",
+        img_path=assets["karol_arch"], fig_lbl="Gambar 4",
         caption="Kanvas hangat dan Deep Pine menonjolkan hierarki L1 sampai L3; Warm Ochre dibatasi pada blok residual reuse.",
     )
     build_editorial_chart(
-        prs, pk, slide_num=12, total=total, active_seg_idx=3,
+        prs, pk, slide_num=13, total=total, active_seg_idx=3,
         kicker="Sesi 3 - Evaluasi navigasi koridor P",
         title="Hierarki L = 3 dan residual reuse meningkatkan SR dan SPL zero-shot",
         chart_path=assets["karol_chart"],
@@ -1022,7 +1171,7 @@ def main() -> Path:
         ],
     )
     build_table_slide(
-        prs, pk, slide_num=13, total=total, active_seg_idx=3,
+        prs, pk, slide_num=14, total=total, active_seg_idx=3,
         kicker="Sesi 3 - Tabel ablasi komponen H-JEPA",
         title="SIGReg, IDM, dan warm-start menjaga stabilitas tanpa melebihi 8 GB",
         headers=["Varian / Konfigurasi", "SR (%)", "SPL", "Latensi (ms)", "VRAM (GB)"],
@@ -1037,10 +1186,10 @@ def main() -> Path:
         note="Angka ilustratif kalibrasi. Baris Deep Pine menyorot konfigurasi usulan lengkap pada Jetson Orin Nano.",
     )
     build_equation_slide(
-        prs, pk, slide_num=14, total=total, active_seg_idx=2,
+        prs, pk, slide_num=15, total=total, active_seg_idx=2,
         kicker="Sesi 3 - Formulasi pembelajaran hierarkis H-JEPA (Lampiran A.1)",
         title="Formulasi H-JEPA melatih ruang laten hierarkis bebas kolaps",
-        eq_png=eq_assets["eq_karol"], eq_h_in=1.52,
+        eq_png=eq_assets["eq_karol"], eq_h_in=1.92,
         eq_label="Persamaan (A.1) komposisi keadaan-aksi dan (A.2) teacher-forced prediction loss",
         symbols=[
             ("zₜ⁽ˡ⁾, aₜ⁽ˡ⁾", "Keadaan laten dan makroaksi pada tingkat hierarki ke-l."),
