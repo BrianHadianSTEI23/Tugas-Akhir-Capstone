@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 426" width="2400" height="852">
+      <defs>
+        <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1B4B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#9E3B3B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <style>
+          .b { font-family: Inter, Arial, sans-serif; font-weight: 700; fill: #15181E; }
+          .s { font-family: Inter, Arial, sans-serif; font-weight: 400; fill: #5A606B; }
+          .it { font-family: Georgia, serif; font-style: italic; }
+        </style>
+      </defs>
+      <rect width="1200" height="426" fill="#F0F2F5" stroke="#D6DAE2" stroke-width="1.2"/>
+
+      <!-- PS Column -->
+      <rect x="38" y="34" width="252" height="296" fill="#F7F8FA" stroke="#B8BFC9" stroke-width="1.2"/>
+      <text x="58" y="66" class="it" font-size="14.5" fill="#5A606B">Processing System (PS)</text>
+      <line x1="58" y1="78" x2="270" y2="78" stroke="#D6DAE2" stroke-width="1"/>
+      <rect x="58" y="98" width="212" height="60" fill="#FFFFFF" stroke="#B8BFC9" stroke-width="1.1"/>
+      <text x="164" y="125" text-anchor="middle" class="b" font-size="15.5">ARM Cortex-A53</text>
+      <text x="164" y="145" text-anchor="middle" class="s" font-size="13">Jadwal &amp; kontrol NMPC</text>
+
+      <rect x="58" y="178" width="212" height="60" fill="#FFFFFF" stroke="#B8BFC9" stroke-width="1.1"/>
+      <text x="164" y="205" text-anchor="middle" class="b" font-size="15.5">DMA / AXI Interconnect</text>
+      <text x="164" y="225" text-anchor="middle" class="s" font-size="13">Transfer aktivasi &amp; bobot</text>
+
+      <rect x="58" y="258" width="212" height="50" fill="#EDE3E5" stroke="#9E3B3B" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="164" y="280" text-anchor="middle" class="b" font-size="13" fill="#7D2A2A">Bottleneck DDR4</text>
+      <text x="164" y="298" text-anchor="middle" class="s" font-size="12" fill="#7D2A2A">Energi akses eksternal tinggi</text>
+      <line x1="164" y1="158" x2="164" y2="174" stroke="#1B4B80" stroke-width="1.5" marker-end="url(#ab)"/>
+
+      <!-- PL FPGA Block (Deep Cobalt dominant) -->
+      <rect x="342" y="34" width="538" height="296" fill="#DFE5ED" stroke="#1B4B80" stroke-width="1.6"/>
+      <text x="366" y="66" class="it" font-size="15" fill="#133760">Programmable Logic (PL), AMD Kria KR260</text>
+      <line x1="366" y1="78" x2="856" y2="78" stroke="#1B4B80" stroke-opacity="0.30" stroke-width="1"/>
+
+      <!-- On-Chip BRAM Buffer FIRST (receives AXI transfer directly!) -->
+      <rect x="366" y="218" width="490" height="88" fill="#FFFFFF" stroke="#133760" stroke-width="1.4" stroke-dasharray="6,4"/>
+      <text x="611" y="252" text-anchor="middle" class="b" font-size="16" fill="#133760">On-Chip BRAM / URAM Buffer &amp; Memori Membran</text>
+      <text x="611" y="276" text-anchor="middle" class="s" font-size="13.5">Menahan aktivasi lokal antar 9 modul H-JEPA (L1–L3)</text>
+
+      <!-- Core ANN & Core SNN above BRAM -->
+      <rect x="366" y="100" width="232" height="90" fill="#FFFFFF" stroke="#1B4B80" stroke-width="1.3"/>
+      <text x="482" y="132" text-anchor="middle" class="b" font-size="16">Core ANN (MAC Padat)</text>
+      <text x="482" y="155" text-anchor="middle" class="s" font-size="13">Encoder &amp; prediksi kontinu</text>
+      <text x="482" y="177" text-anchor="middle" class="s" font-size="12" fill="#1B4B80">DSP48E2, INT8</text>
+
+      <rect x="624" y="100" width="232" height="90" fill="#FFFFFF" stroke="#1B4B80" stroke-width="1.3"/>
+      <text x="740" y="132" text-anchor="middle" class="b" font-size="16">Core SNN (Spike-Aware)</text>
+      <text x="740" y="155" text-anchor="middle" class="s" font-size="13">Prediktor jarang &amp; gate</text>
+      <text x="740" y="177" text-anchor="middle" class="s" font-size="12" fill="#1B4B80">Skip-zero, event-driven</text>
+
+      <!-- EXPLICIT orthogonal arrows: DMA -> BRAM left wall directly! -->
+      <path d="M 270 208 L 316 208 L 316 262 L 362 262" fill="none" stroke="#1B4B80" stroke-width="2.0" marker-end="url(#ab)"/>
+      <!-- EXPLICIT vertical arrows: BRAM <-> Core ANN and Core SNN -->
+      <line x1="482" y1="218" x2="482" y2="194" stroke="#1B4B80" stroke-width="1.6" marker-end="url(#ab)"/>
+      <line x1="740" y1="218" x2="740" y2="194" stroke="#1B4B80" stroke-width="1.6" marker-end="url(#ab)"/>
+      <line x1="598" y1="145" x2="620" y2="145" stroke="#1B4B80" stroke-width="1.5" marker-end="url(#ab)"/>
+
+      <!-- Characterization Output Column -->
+      <rect x="928" y="34" width="234" height="296" fill="#F7F8FA" stroke="#B8BFC9" stroke-width="1.2"/>
+      <text x="948" y="66" class="it" font-size="14.5" fill="#5A606B">Karakterisasi</text>
+      <line x1="948" y1="78" x2="1142" y2="78" stroke="#D6DAE2" stroke-width="1"/>
+      <rect x="948" y="100" width="194" height="58" fill="#FFFFFF" stroke="#B8BFC9" stroke-width="1.1"/>
+      <text x="1045" y="126" text-anchor="middle" class="b" font-size="15">LUT, DSP, BRAM</text>
+      <text x="1045" y="146" text-anchor="middle" class="s" font-size="12.5">Utilisasi sumber daya</text>
+      <rect x="948" y="174" width="194" height="58" fill="#FFFFFF" stroke="#B8BFC9" stroke-width="1.1"/>
+      <text x="1045" y="200" text-anchor="middle" class="b" font-size="15">Latensi &amp; Daya (W)</text>
+      <text x="1045" y="220" text-anchor="middle" class="s" font-size="12.5">Energi per inferensi</text>
+      <rect x="948" y="248" width="194" height="58" fill="#F1EAE5" stroke="#C27D38" stroke-width="1.2"/>
+      <text x="1045" y="274" text-anchor="middle" class="b" font-size="15">Kualitas Prediksi</text>
+      <text x="1045" y="294" text-anchor="middle" class="s" font-size="12.5">MSE &amp; SR vs. ANN penuh</text>
+
+      <!-- EXPLICIT output bus from Core SNN & BRAM -> Karakterisasi box -->
+      <path d="M 856 145 L 902 145 L 902 203 L 944 203" fill="none" stroke="#1B4B80" stroke-width="1.8" marker-end="url(#ab)"/>
+
+      <!-- Bottom caption note inside mat -->
+      <rect x="255" y="352" width="690" height="44" fill="#FFFFFF" stroke="#D6DAE2" stroke-width="1.1"/>
+      <text x="600" y="379" text-anchor="middle" class="s" font-size="14" fill="#15181E">Sparsitas SNN hanya menghemat energi bila lalu lintas DDR4 ditekan lewat BRAM lokal.</text>
+    </svg>
