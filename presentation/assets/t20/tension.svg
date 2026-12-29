@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="1280" height="880">
+  <defs>
+    <marker id="arr-crim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#9E3B3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#2B6E5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t-b { font-family: Arial, sans-serif; font-weight: 700; fill: #141413; }
+      .t-m { font-family: Arial, sans-serif; font-weight: 400; fill: #5E5D59; }
+      .t-mono { font-family: Consolas, monospace; fill: #5E5D59; }
+      .t-cr { font-family: Arial, sans-serif; font-weight: 700; fill: #9E3B3B; }
+      .t-pn { font-family: Arial, sans-serif; font-weight: 700; fill: #1E5244; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="440" rx="14" fill="#E8E6DC"/>
+  <rect x="16" y="16" width="608" height="408" rx="10" fill="#FAF9F5" stroke="#DEDCD1" stroke-width="1.2"/>
+
+  <text x="36" y="48" class="t-mono" font-size="14" letter-spacing="1.1">DILEMA KORIDOR P (TIKUNGAN BUTA 90°)</text>
+  <line x1="36" y1="60" x2="604" y2="60" stroke="#DEDCD1" stroke-width="1"/>
+
+  <!-- Top Left: Corridor Wall Diagram -->
+  <rect x="36" y="78" width="568" height="196" rx="10" fill="#F5F4ED" stroke="#C2C0B6" stroke-width="1.2"/>
+
+  <!-- Corridor geometry (stylized top-down P-corridor blind turn) -->
+  <path d="M 88 242 L 88 112 L 542 112 L 542 230 L 382 230 L 382 174 L 154 174 L 154 242 Z"
+        fill="#FFFFFF" stroke="#87867F" stroke-width="1.4"/>
+
+  <!-- Blocked shortcut obstacle (Crimson!) -->
+  <rect x="268" y="114" width="38" height="58" rx="4" fill="#EFE2DF" stroke="#9E3B3B" stroke-width="1.5"/>
+  <line x1="274" y1="120" x2="300" y2="166" stroke="#9E3B3B" stroke-width="1.2"/>
+  <line x1="300" y1="120" x2="274" y2="166" stroke="#9E3B3B" stroke-width="1.2"/>
+  <text x="287" y="102" text-anchor="middle" class="t-cr" font-size="12.5">Penghalang baru</text>
+
+  <!-- Robot start marker -->
+  <circle cx="121" cy="212" r="13" fill="#2B6E5C"/>
+  <text x="121" y="217" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#FFFFFF">R</text>
+  <text x="121" y="259" text-anchor="middle" class="t-m" font-size="12.5">Kamera FPV</text>
+
+  <!-- Goal marker (hidden behind corner, well inside right wall) -->
+  <rect x="412" y="190" width="22" height="22" rx="4" fill="#C7823B"/>
+  <text x="423" y="206" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#FFFFFF">G</text>
+  <text x="444" y="199" class="t-m" font-size="12">Tujuan (tak</text>
+  <text x="444" y="214" class="t-m" font-size="12">terlihat)</text>
+
+  <!-- Stale Nav2 path crashing into obstacle -->
+  <path d="M 121 196 L 121 143 L 260 143" fill="none" stroke="#9E3B3B" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr-crim)"/>
+  <text x="195" y="135" text-anchor="middle" class="t-cr" font-size="12.5">Nav2 (peta usang)</text>
+
+  <!-- Myopic local FOV cone -->
+  <path d="M 121 199 L 178 160 L 178 190 Z" fill="#C7823B" fill-opacity="0.18" stroke="#C7823B" stroke-width="1"/>
+  <text x="190" y="197" class="t-m" font-size="12" style="fill:#9E6024;">FOV lokal (myopic)</text>
+
+  <!-- Bottom comparison tension cards -->
+  <rect x="36" y="294" width="272" height="106" rx="10" fill="#EFE2DF" stroke="#9E3B3B" stroke-width="1.3"/>
+  <text x="54" y="324" class="t-cr" font-size="15">Nav2 / Peta Statis</text>
+  <text x="54" y="349" class="t-m" font-size="13.5">Terhenti saat jalur berubah</text>
+  <text x="54" y="370" class="t-m" font-size="13.5">atau penghalang muncul</text>
+  <text x="54" y="389" class="t-mono" font-size="12" style="fill:#7D2A2A;">Butuh peta global akurat</text>
+
+  <rect x="332" y="294" width="272" height="106" rx="10" fill="#F4EBDF" stroke="#C7823B" stroke-width="1.3"/>
+  <text x="350" y="324" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#8C531B">DWA / IBVS Reaktif</text>
+  <text x="350" y="349" class="t-m" font-size="13.5">Horizon &lt; 1 detik; gagal di</text>
+  <text x="350" y="370" class="t-m" font-size="13.5">tikungan buta tanpa garis pandang</text>
+  <text x="350" y="389" class="t-mono" font-size="12" style="fill:#8C531B;">Tanpa memori jangka panjang</text>
+</svg>
